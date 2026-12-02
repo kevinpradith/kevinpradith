@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # The only dependency is the checkout action used by the daily refresh, so a
+  # monthly grouped pull request is enough to keep it current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
