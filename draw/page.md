@@ -8,7 +8,7 @@ I'm **Kevin Praditiansyah**, a web penetration tester (CRTA) and front-end devel
 
 Open for freelance work: penetration tests, website and server hardening, Linux servers, websites, UI/UX design and IoT.
 
-[Website](https://kevinpradith.cv/) · [Services](https://kevinpradith.cv/services) · [Credentials](https://kevinpradith.cv/credentials) · [CV](https://kevinpradith.cv/cv) · [LinkedIn](https://www.linkedin.com/in/kevinpradith) · [hello@kevinpradith.cv](mailto:hello@kevinpradith.cv)
+[Website](https://kevinpradith.cv/) · [Services](https://kevinpradith.cv/services) · [Credentials](https://kevinpradith.cv/credentials) · [CV](https://kevinpradith.cv/cv.pdf) · [LinkedIn](https://www.linkedin.com/in/kevinpradith) · [hello@kevinpradith.cv](mailto:hello@kevinpradith.cv)
 
 <p><a href="https://kevinpradith.cv/credentials">
 $numbers
