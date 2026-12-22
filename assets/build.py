@@ -207,8 +207,8 @@ def document(c, h, title, desc, style, body):
 
 TBAR, PAD_TOP = 28, 21
 FS, LH, CW = 13, 20, 7.8        # SF Mono, near Terminal's own 12pt default, 0.6em advance
-CHAR_S, ENTER_S, OUT_S, BLANK_S = 0.075, 0.28, 0.26, 0.13
-START_S, BLINK_S = 0.6, 0.53
+CHAR_S, ENTER_S, OUT_S, BLANK_S = 0.045, 0.2, 0.14, 0.07   # the whole session in about seven seconds
+START_S, BLINK_S = 0.3, 0.53
 PROMPT = "kevin@pradith ~ % "   # zsh with PROMPT='%n@%m %1~ %# '
 
 # Everything that can change by itself is read when the picture is drawn, so

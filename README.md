@@ -17,11 +17,11 @@
 <p align="center">
   <a href="https://kevinpradith.cv">
     <picture>
-      <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-dark.svg?v=22">
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-dark-narrow.svg?v=22" width="440">
-      <source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light.svg?v=22">
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light-narrow.svg?v=22" width="440">
-      <img alt="A terminal session. whoami: Kevin Praditiansyah, web penetration tester and front-end developer, cyber security intern at NashTa Group. The principles: files stay on your machine, no upload, no telemetry, no build step, and a report a developer can act on, not a severity number." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light.svg?v=22" width="880">
+      <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-dark.svg?v=23">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-dark-narrow.svg?v=23" width="440">
+      <source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light.svg?v=23">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light-narrow.svg?v=23" width="440">
+      <img alt="A terminal session. whoami: Kevin Praditiansyah, web penetration tester and front-end developer, cyber security intern at NashTa Group. The principles: files stay on your machine, no upload, no telemetry, no build step, and a report a developer can act on, not a severity number." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light.svg?v=23" width="880">
     </picture>
   </a>
 </p>
@@ -36,21 +36,21 @@
 <p align="center">
   <a href="https://kevinpradith.cv/credentials">
     <picture>
-      <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-dark.svg?v=22">
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-dark-narrow.svg?v=22" width="440">
-      <source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-light.svg?v=22">
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-light-narrow.svg?v=22" width="440">
-      <img alt="A Finder window that walks through three folders: projects with the public repositories, certifications with CRTA, JEH and six Dicoding certificates, and awards with eight competition results. The credentials page lists the same certificates and results as text." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-light.svg?v=22" width="880">
+      <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-dark.svg?v=23">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-dark-narrow.svg?v=23" width="440">
+      <source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-light.svg?v=23">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-light-narrow.svg?v=23" width="440">
+      <img alt="A Finder window that walks through three folders: projects with the public repositories, certifications with CRTA, JEH and six Dicoding certificates, and awards with eight competition results. The credentials page lists the same certificates and results as text." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-light.svg?v=23" width="880">
     </picture>
   </a>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-dark.svg?v=22">
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-dark-narrow.svg?v=22" width="440">
-    <source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-light.svg?v=22">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-light-narrow.svg?v=22" width="440">
-    <img alt="A year of GitHub contributions, one square a day, with the total under the grid." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-light.svg?v=22" width="880">
+    <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-dark.svg?v=23">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-dark-narrow.svg?v=23" width="440">
+    <source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-light.svg?v=23">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-light-narrow.svg?v=23" width="440">
+    <img alt="A year of GitHub contributions, one square a day, with the total under the grid." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-light.svg?v=23" width="880">
   </picture>
 </p>
