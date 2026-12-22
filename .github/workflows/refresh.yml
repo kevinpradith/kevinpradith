@@ -1,9 +1,9 @@
 name: refresh profile artwork
 
-# The README is six static SVG files, so nothing can be live at view time.
-# This rebuilds them once a day from the GitHub API and the contribution
-# calendar. The terminal carries a real login timestamp, so the drawing moves
-# every day and the commit always lands.
+# The README shows static SVG files, so nothing can be live at view time. This
+# rebuilds them once a day from the GitHub API and the contribution calendar.
+# The terminal carries a real login timestamp, so the drawing moves every day
+# and the commit always lands.
 #
 # The cron is set about six hours before the time the refresh should show up.
 # GitHub delivers the schedule event hours late, measured at 3.8 to 7.0 hours
@@ -17,14 +17,21 @@ on:
     - cron: "47 17 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
+# Nothing by default. The one job below asks for the one thing it needs.
+permissions: {}
+
+# Two runs at once would push over each other.
+concurrency:
+  group: refresh
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Redraw the windows
         env:
