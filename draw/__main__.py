@@ -53,18 +53,19 @@ def build(said, calendar):
 
 
 def main():
-    calendar, trouble = facts.year(os.environ["GITHUB_TOKEN"]), None
+    calendar = facts.year(os.environ["GITHUB_TOKEN"])
     try:
         files = build(facts.read(facts.fetch(facts.SITE)), calendar)
+        trouble = list(facts.astray(files["README.md"]))
     except (OSError, LookupError, ValueError) as error:
         # The site is down, or it says something this cannot find or draw. What it said last will do for today.
-        files, trouble = build(facts.kept(), calendar), error
+        files, trouble = build(facts.kept(), calendar), [f"Drawn from draw/facts.json, not from the site: {error}"]
     for name, text in files.items():
         path = ROOT / name
         path.parent.mkdir(exist_ok=True)
         path.write_text(text)
     if trouble:
-        sys.exit(f"Drawn from draw/facts.json, not from the site: {trouble}")
+        sys.exit("\n".join(trouble))
 
 
 if __name__ == "__main__":

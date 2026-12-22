@@ -14,7 +14,7 @@ I'm **Kevin Praditiansyah**, a web penetration tester (CRTA) and front-end devel
 
 Open for freelance work: penetration tests, website and server hardening, Linux servers, websites, UI/UX design and IoT.
 
-[Website](https://kevinpradith.cv/) · [Services](https://kevinpradith.cv/services) · [Credentials](https://kevinpradith.cv/credentials) · [CV](https://kevinpradith.cv/cv) · [LinkedIn](https://www.linkedin.com/in/kevinpradith) · [hello@kevinpradith.cv](mailto:hello@kevinpradith.cv)
+[Website](https://kevinpradith.cv/) · [Services](https://kevinpradith.cv/services) · [Credentials](https://kevinpradith.cv/credentials) · [CV](https://kevinpradith.cv/cv.pdf) · [LinkedIn](https://www.linkedin.com/in/kevinpradith) · [hello@kevinpradith.cv](mailto:hello@kevinpradith.cv)
 
 <p><a href="https://kevinpradith.cv/credentials">
 <picture>
@@ -45,11 +45,11 @@ Open for freelance work: penetration tests, website and server hardening, Linux 
 
 <p><a href="https://github.com/kevinpradith?tab=repositories">
 <picture>
-<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-wide.svg?v=f589f498">
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-narrow.svg?v=9eaf918d" width="440">
-<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=1a46375d">
-<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-narrow.svg?v=a40d3a20" width="440">
-<img alt="2,025 contributions on GitHub in the last year, as a stack of blocks for every day. The busiest day was 11 December 2026, with 116. Opens my repositories." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=1a46375d" width="846">
+<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-wide.svg?v=09e86b18">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-narrow.svg?v=41498172" width="440">
+<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=6edb8336">
+<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-narrow.svg?v=9a7cd74c" width="440">
+<img alt="2,179 contributions on GitHub in the last year, as a stack of blocks for every day. The busiest day was 22 December 2026, with 234. Opens my repositories." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=6edb8336" width="846">
 </picture>
 </a></p>
 

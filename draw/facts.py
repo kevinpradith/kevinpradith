@@ -3,7 +3,9 @@
 import datetime
 import json
 import pathlib
+import re
 import time
+import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 from types import SimpleNamespace
@@ -120,17 +122,34 @@ def spaced(said):
     return json.loads(json.dumps(said), object_hook=lambda item: SimpleNamespace(**item))
 
 
-def fetch(url, body=None, **headers):
-    """What an address answers. A bad moment of the network gets two more tries."""
+def visit(url, body=None, **headers):
+    """Where an address leads and what it answers there. A bad moment of the network gets two more tries."""
     request = urllib.request.Request(url, body, {"User-Agent": "profile-readme", **headers})
     for pause in 5, 20, None:
         try:
             with urllib.request.urlopen(request, timeout=30) as answer:
-                return answer.read().decode()
+                return answer.url, answer.read()
         except OSError:
             if pause is None:
                 raise
             time.sleep(pause)
+
+
+def fetch(url, body=None, **headers):
+    """The text at an address."""
+    return visit(url, body, **headers)[1].decode()
+
+
+def astray(text):
+    """The links into the site that lead to another page than they say, or to none, each with what is wrong."""
+    for url in sorted({urllib.parse.urldefrag(link).url for link in re.findall(rf'{re.escape(SITE)}[^\s)"]*', text)}):
+        try:
+            end, _ = visit(url)
+        except OSError as error:
+            yield f"{url} does not answer: {error}"
+        else:
+            if end != url:
+                yield f"{url} leads to {end}"
 
 
 def year(token):

@@ -7,6 +7,7 @@ import re
 import unittest
 import xml.etree.ElementTree as ET
 from types import SimpleNamespace
+from unittest import mock
 
 from draw import facts, year
 from draw.__main__ import build
@@ -38,6 +39,20 @@ class TheSite(unittest.TestCase):
         for part in 'id="projects"', 'data-lower=""', 'aria-label="Introduction"', "<p>Say what you need.</p>":
             with self.subTest(part), self.assertRaises(LookupError):
                 facts.read(HOME.replace(part, ""))
+
+    def test_a_link_that_leads_elsewhere_is_reported(self):
+        def visit(url):
+            if url.endswith("/gone"):
+                raise OSError("HTTP Error 404: Not Found")
+            return url.replace("/old", "/new"), b""
+
+        page = """[one](https://kevinpradith.cv/fine) [two](https://kevinpradith.cv/old) <a href="https://kevinpradith.cv/gone">
+            <a href="https://kevinpradith.cv/fine#part"> [not ours](https://example.com/old)"""
+        with mock.patch.object(facts, "visit", visit):
+            self.assertEqual(list(facts.astray(page)), [
+                "https://kevinpradith.cv/gone does not answer: HTTP Error 404: Not Found",
+                "https://kevinpradith.cv/old leads to https://kevinpradith.cv/new",
+            ])
 
 
 class ThePictures(unittest.TestCase):
