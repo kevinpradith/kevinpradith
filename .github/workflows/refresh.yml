@@ -31,6 +31,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The last step pushes, so this one checkout keeps its token.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Draw everything
