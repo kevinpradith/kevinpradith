@@ -45,11 +45,11 @@ Open for freelance work: penetration tests, website and server hardening, Linux 
 
 <p><a href="https://github.com/kevinpradith?tab=repositories">
 <picture>
-<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-wide.svg?v=59f7ff07">
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-narrow.svg?v=16b90019" width="440">
-<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=2ed63f5d">
-<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-narrow.svg?v=33296536" width="440">
-<img alt="1,958 contributions on GitHub in the last year, as a stack of blocks for every day. The busiest day was 11 December 2026, with 116. Opens my repositories." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=2ed63f5d" width="846">
+<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-wide.svg?v=7fc79d5e">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-narrow.svg?v=f1b1d271" width="440">
+<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=2aad4a1e">
+<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-narrow.svg?v=85b6efbd" width="440">
+<img alt="1,960 contributions on GitHub in the last year, as a stack of blocks for every day. The busiest day was 11 December 2026, with 116. Opens my repositories." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=2aad4a1e" width="846">
 </picture>
 </a></p>
 
