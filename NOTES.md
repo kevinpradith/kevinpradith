@@ -6,34 +6,49 @@ so that six months from now I do not have to rediscover any of it.
 
 ## What is actually here
 
-`README.md` is three centred `<picture>` blocks, nothing else. Everything you
-see on the profile is six self hosted animated SVG files, drawn to match real
-macOS 26 Tahoe. No third party badge service, no shields.io, no
-github-readme-stats. Nothing calls out to anyone.
+`README.md` is three centred `<picture>` blocks, nothing else. They show self
+hosted animated SVG files, drawn to match real macOS 26 Tahoe. No third party
+badge service, no shields.io, no github-readme-stats. Nothing calls out to
+anyone.
 
-`assets/build.py` is the only generator. It writes all six files:
+`assets/build.py` is the only generator. It writes all twelve files:
 
 ```
-hero-{light,dark}.svg     an animated zsh session, 900x556
-finder-{light,dark}.svg   a Finder window cycling three folders, 900x344
-graph-{light,dark}.svg    a year of contributions, 900x212
+hero-{light,dark}.svg      an animated zsh session, 900x556
+finder-{light,dark}.svg    a Finder window cycling three folders, 900x344
+graph-{light,dark}.svg     a year of contributions, 900x212
+*-narrow.svg               the same three laid out 364 wide, for small screens
 ```
 
-Window sizes are a deliberate chain, and `MARGIN` is 34, so stacked windows sit
-68 apart and the README needs no `<br>` between them.
+The sizes of the wide windows are a deliberate chain, and each one brings 34 of
+air for its shadow, so stacked windows sit 68 apart and the README needs no
+`<br>` between them.
+
+## Who gets which drawing
+
+GitHub gives a README 831 px on a 1280 px screen, 563 px at 1012 and about 300
+on a phone. A wide window shrunk into that had 4 px letters, so every picture
+has a narrow layout too, and the `<source>` elements choose: wide from 1200 px
+up, narrow below. `width="440"` on the narrow ones keeps them from being blown
+up on a tablet.
+
+**In each theme the wide source comes first.** A visitor who fixed a theme in
+GitHub's settings does not get the media queries as written: GitHub rewrites
+every source that mentions the chosen theme to match always and the others to
+match never. The first one of a theme then wins on every screen, and most of
+those visitors sit at a desktop.
 
 ## Rebuilding
 
-The GitHub API allows 60 calls an hour unauthenticated and this machine hits
-that, so pass a token. Read it from the Windows credential manager and keep it
-in a shell variable for one command. Never write it to a file.
+The GitHub API allows 60 calls an hour without a token and this machine hits
+that, so lend the build the one `gh` already has. Never write it to a file.
 
 ```sh
-TOKEN=$(printf 'protocol=https\nhost=github.com\n\n' | GCM_INTERACTIVE=never \
-  git -c credential.helper='!"/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe"' \
-  credential fill 2>/dev/null | sed -n 's/^password=//p')
-GITHUB_TOKEN="$TOKEN" python3 assets/build.py
+GITHUB_TOKEN="$(gh auth token)" python3 assets/build.py
 ```
+
+Nothing is written until all twelve could be drawn, so a failed build leaves
+the old files alone.
 
 **Bump `?v=` in README.md on every asset change.** GitHub caches the raw URLs
 hard, and without a new query string the old drawing keeps showing.
@@ -44,7 +59,8 @@ Project rows and the contribution numbers are read live at build time, so they
 never go stale. The two folders with no API behind them, certifications and
 awards, are typed by hand and live in `assets/data.json`. Edit that file, then
 rebuild. Column positions and rules stay in `build.py`, because moving those is
-a drawing decision and not data entry.
+a drawing decision and not data entry. What the terminal says is in `build.py`
+too, above `script()`, and a line too long for a window wraps by itself.
 
 ## The traps, all of them found the hard way
 
@@ -52,24 +68,12 @@ a drawing decision and not data entry.
 the renderer silently drops the whole thing.** `keyTimes` must start at 0, end
 at 1 and match the `values` count, and `keySplines` must hold exactly one fewer
 entry than `values`. Chrome also drops the animation if `keySplines` ends in a
-semicolon. Run this after every change:
+semicolon. `sound()` in `build.py` measures every animation on every build and
+stops the build when one of them is wrong.
 
-```sh
-python3 - <<'PY'
-import re
-bad = 0
-for f in ("hero-dark", "finder-dark", "graph-dark", "hero-light", "finder-light", "graph-light"):
-    s = open(f'assets/{f}.svg').read()
-    for m in re.finditer(r'<animate\w*[^>]*calcMode="spline"[^>]*>', s):
-        t = m.group(0)
-        kt = re.search(r'keyTimes="([^"]+)"', t).group(1).split(';')
-        v = re.search(r'values="([^"]+)"', t).group(1).split(';')
-        k = re.search(r'keySplines="([^"]+)"', t).group(1).split(';')
-        if float(kt[0]) or abs(float(kt[-1]) - 1) > 1e-9 or len(kt) != len(v) or len(k) != len(v) - 1:
-            print("INVALID", f, t[:130]); bad += 1
-print("animations:", "OK" if not bad else bad)
-PY
-```
+**The session types itself once and stays.** Looped, it would clear the window
+while somebody is still reading it. Without its animations a drawing is the
+finished one, so a viewer that ignores SMIL still sees everything.
 
 **If the artwork looks frozen, check the operating system before the code.**
 Every animated group has a `.still` twin that takes over under
@@ -124,8 +128,8 @@ when checking a single glyph.
 ## The daily refresh
 
 `.github/workflows/refresh.yml` runs the build and commits whatever moved. It
-commits as me, so every refresh counts as a contribution and the calendar will
-never show an empty day again. That was a deliberate choice.
+commits as me, so a refresh counts as a contribution. That was a deliberate
+choice.
 
 The cron says 17:47 UTC but the run lands around 07:00 Jakarta, because GitHub
 delivers the schedule event hours late. Measured over 37 consecutive days: 37

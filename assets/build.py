@@ -1,15 +1,18 @@
 """Generate the macOS desktop pieces used by the profile README.
 
-Three components share one palette and one window chrome:
+Three windows share one palette and one window chrome:
 
-  hero-<theme>.svg    an animated zsh session, 900x556  (1 : 1.618)
-  finder-<theme>.svg  one Finder window cycling projects, certifications and
-                      awards, 900x344  (1 : 2.618)
-  graph-<theme>.svg   a year of contributions, 900x212
+  hero    an animated zsh session
+  finder  one Finder window cycling projects, certifications and awards
+  graph   a year of contributions
 
-Window metrics follow macOS: 12pt traffic lights on 20pt centres, 28pt
-title bar on the terminal and a 52pt unified toolbar on Finder, 10pt corner
-radius, 180pt sidebar.
+Each is drawn light and dark, and each of those wide and narrow. GitHub gives a
+README about 830 px on a desktop and 290 px on a phone, where a window made for
+a desktop shrinks until nobody can read it. So the narrow ones are laid out for
+that width instead of scaled down to it.
+
+Window metrics follow macOS: 14pt traffic lights on 24pt centres, a 28pt title
+bar on the terminal, a unified toolbar on Finder and a 180pt sidebar.
 
 Monospace families disagree on advance width (SF Mono 0.600em, Menlo
 0.602em, Cascadia Mono 0.586em, Consolas 0.550em), so terminal lines are
@@ -17,18 +20,23 @@ pinned with textLength and lengthAdjust="spacingAndGlyphs". That keeps the
 typing clip and the cursor aligned everywhere, and scales glyphs a couple of
 percent rather than opening gaps between them.
 
-    python3 assets/build.py
+    GITHUB_TOKEN="$(gh auth token)" python3 assets/build.py
 """
 
 import html
 import json
+import math
 import os
 import pathlib
 import re
+import textwrap
 import urllib.request
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+HERE = pathlib.Path(__file__).parent
 USER = "kevinpradith"
 
 
@@ -69,16 +77,10 @@ def projects_rows(limit=7):
 
 def prose(items):
     """The desc text reads a list out loud, so join it the way a sentence does."""
+    items = list(items)
     if len(items) < 2:
         return items[0] if items else ""
     return ", ".join(items[:-1]) + " and " + items[-1]
-
-
-def ls_line(names, width):
-    """The `ls` output, four spaces apart, cut to the lines the terminal has."""
-    while len(names) > 1 and len("    ".join(names)) > width:
-        names = names[:-1]
-    return "    ".join(names)
 
 
 def contribution_year():
@@ -105,8 +107,25 @@ def contribution_year():
         weeks.append("".join(days.get((first + timedelta(days=i)).isoformat(), "_") for i in range(7)))
     return total, start, weeks
 
-MARGIN, RADIUS, FRADIUS = 34, 16, 26   # Tahoe rounds hard, and rounds windows with a toolbar harder
-GAP = MARGIN * 2                       # the space between the two windows, 68, set here not in the README
+
+@dataclass(frozen=True)
+class Canvas:
+    """How wide a window is, the air around it that its shadow falls in, and the padding inside."""
+
+    suffix: str     # what the file name adds
+    w: int
+    air: int
+    pad: int
+    drop: int       # how far the shadow falls
+    blur: int
+
+
+# The air is set here and not in the README, so two wide windows stand 68 apart.
+WIDE = Canvas("", 900, 34, 34, 9, 13)
+NARROW = Canvas("-narrow", 364, 10, 14, 3, 4)
+PHI = 1.618
+
+RADIUS, FRADIUS = 16, 26   # Tahoe rounds hard, and rounds windows with a toolbar harder
 LIGHTS = [("#ed6a5f", "#e24b41"), ("#f6be50", "#e1a73e"), ("#61c555", "#2dac2f")]
 LIGHT_R, LIGHT_X, LIGHT_STEP = 7, 26, 24   # Tahoe grew the window controls and the gaps between them
 
@@ -117,10 +136,12 @@ HEADLINE, BODY, SUBHEAD, CAPTION = 13, 13, 11, 10
 
 LIGHT = dict(body="#ffffff", bar="#ececec", side="#f2f2f2", alt="#fafafa",
              edge="#c9c9c9", hair="#dcdcde", title="#1d1d1f", text="#1d1d1f",
-             dim="#6e6e73", key="#0071e3", sel="#0071e3", shadow=0.22, rim=0.5)
+             dim="#6e6e73", key="#0071e3", sel="#0071e3", shadow=0.22, rim=0.5,
+             empty="#ebedf0", scale=["#9be9a8", "#40c463", "#30a14e", "#216e39"])
 DARK = dict(body="#1e1e1e", bar="#333336", side="#252527", alt="#232325",
             edge="#ffffff", hair="#3a3a3d", title="#f5f5f7", text="#f2f2f2",
-            dim="#98989d", key="#4aa8ff", sel="#0a84ff", shadow=0.55, rim=0.14)
+            dim="#98989d", key="#4aa8ff", sel="#0a84ff", shadow=0.55, rim=0.14,
+            empty="#2b2b2e", scale=["#0e4429", "#006d32", "#26a641", "#39d353"])
 THEMES = (("light", LIGHT), ("dark", DARK))
 
 UI = ('font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, '
@@ -134,12 +155,13 @@ def proxy(p, x, y, s=15):
     return folder(x, y, s, p["key"])
 
 
-def chrome(p, w, h, bar, radius=RADIUS, bar_x0=0):
+def chrome(p, c, h, bar, radius=RADIUS, bar_x0=0):
     """Shadowed rounded window, clipped so the bar and sidebar keep the corners."""
-    ox = oy = MARGIN
+    ox = oy = c.air
+    w = c.w
     head = (f'<defs><clipPath id="win"><rect x="{ox}" y="{oy}" width="{w}" height="{h}" rx="{radius}"/></clipPath>'
             f'<filter id="sh" x="-30%" y="-30%" width="160%" height="160%">'
-            f'<feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="#000000" flood-opacity="{p["shadow"]}"/>'
+            f'<feDropShadow dx="0" dy="{c.drop}" stdDeviation="{c.blur}" flood-color="#000000" flood-opacity="{p["shadow"]}"/>'
             f'</filter>'
             f'<linearGradient id="spec" x1="0" y1="{oy}" x2="0" y2="{oy + 40}" gradientUnits="userSpaceOnUse">'
             f'<stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>'
@@ -160,65 +182,83 @@ def chrome(p, w, h, bar, radius=RADIUS, bar_x0=0):
     return head, tail
 
 
+def document(c, h, title, desc, style, body):
+    """The SVG around a drawing. A visitor who asked for less motion gets the `.still` copy."""
+    w, h = c.w + c.air * 2, h + c.air * 2
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="t d">
+<title id="t">{html.escape(title)}</title>
+<desc id="d">{html.escape(desc)}</desc>
+<style>
+{style}
+.still {{ display: none; }}
+@media (prefers-reduced-motion: reduce) {{
+  .moving {{ display: none; }}
+  .still {{ display: inline; }}
+}}
+</style>
+{body}
+</svg>
+'''
+
+
 # --------------------------------------------------------------------------
 # terminal
 # --------------------------------------------------------------------------
 
-TW, TH, TBAR = 900, 556, 28     # 900 / 556 = 1.6187
-PAD_X, PAD_TOP = 34, 21
+TBAR, PAD_TOP = 28, 21
 FS, LH, CW = 13, 20, 7.8        # SF Mono, near Terminal's own 12pt default, 0.6em advance
-COLS = int((TW - PAD_X * 2) // CW)
-ROWS = int((TH - TBAR - PAD_TOP * 2) // LH)
 CHAR_S, ENTER_S, OUT_S, BLANK_S = 0.075, 0.28, 0.26, 0.13
-START_S, HOLD_S, BLINK_S = 0.6, 4.8, 0.53
+START_S, BLINK_S = 0.6, 0.53
 PROMPT = "kevin@pradith ~ % "   # zsh with PROMPT='%n@%m %1~ %# '
 
-# The terminal used to carry a typed-out login date and project list, which
-# froze the day they were written while the Finder beside them read the API.
-# Both come off the same data now, so nothing on screen can go stale.
+# Everything that can change by itself is read when the picture is drawn, so
+# nothing on screen can go stale.
 NOW = datetime.now(ZoneInfo("Asia/Jakarta"))
 PROJECTS = projects_rows()
 PROJECT_NAMES = [r[0] for r in PROJECTS]
 
-SCRIPT = [
-    ("dim", f"Last login: {NOW.strftime('%a %b %e %H:%M:%S')} on ttys001"),
-    ("gap", ""),
-    ("cmd", "whoami"),
-    ("out", "kevin, security researcher and builder"),
-    ("gap", ""),
-    ("cmd", "cat .principles"),
-    ("out", "files stay on your machine."),
-    ("out", "no upload, no telemetry, no build step."),
-    ("out", "a report a developer can act on, not a severity number."),
-    ("gap", ""),
-    ("cmd", "ls ~/projects"),
-    ("key", ls_line(PROJECT_NAMES, COLS)),
-    ("gap", ""),
-    ("cmd", "security --focus"),
-    ("out", "authorization, SSRF, exposed configuration."),
-    ("gap", ""),
-    ("cmd", "cat .stack"),
-    ("out", "typescript  node  powershell  python  burp  docker  k8s"),
-    ("gap", ""),
-    ("cmd", ""),
+WHO = ("Kevin Praditiansyah, web penetration tester and front-end developer",
+       "cyber security intern at NashTa Group")
+PRINCIPLES = ("files stay on your machine.",
+              "no upload, no telemetry, no build step.",
+              "a report a developer can act on, not a severity number.")
+FOCUS = "authorization, SSRF, exposed configuration."
+FREELANCE = "pentests, websites, UI/UX design and IoT: kevinpradith.cv/services"
+STACK = ("typescript", "next.js", "react", "go", "python", "powershell", "burp", "docker", "k8s")
+
+SESSION = [
+    ("whoami", "out", WHO),
+    ("cat .principles", "out", PRINCIPLES),
+    ("ls ~/projects", "key", ["    ".join(PROJECT_NAMES)]),
+    ("security --focus", "out", [FOCUS]),
+    ("cat .stack", "out", ["  ".join(STACK)]),
+    ("cat .freelance", "out", [FREELANCE]),
 ]
 
 
-def schedule():
-    """Walk the script once, returning per-line reveal times and the cycle length."""
-    t, lines = START_S, []
-    for kind, text in SCRIPT:
+def script(cols):
+    """The session as one (kind, text) a line, wrapped where the window ends."""
+    lines = [("dim", f"Last login: {NOW.strftime('%a %b %e %H:%M:%S')} on ttys001")]
+    for command, kind, answers in SESSION:
+        lines += [("gap", ""), ("cmd", command)]
+        for answer in answers:
+            lines += [(kind, part) for part in textwrap.wrap(answer, cols, break_on_hyphens=False)]
+    return lines + [("gap", ""), ("cmd", "")]
+
+
+def schedule(lines):
+    """When each line appears and each key is struck, and when the typing is over."""
+    t, timed = START_S, []
+    for kind, text in lines:
+        steps = [t + (i + 1) * CHAR_S for i in range(len(text))] if kind == "cmd" else []
+        timed.append((kind, text, t, steps))
         if kind == "gap":
-            lines.append((kind, text, t, []))
             t += BLANK_S
         elif kind == "cmd":
-            steps = [t + (i + 1) * CHAR_S for i in range(len(text))]
-            lines.append((kind, text, t, steps))
             t = (steps[-1] if steps else t) + ENTER_S
         else:
-            lines.append((kind, text, t, []))
             t += OUT_S
-    return lines, t + HOLD_S, t
+    return timed, round(t, 3)
 
 
 def move(xs, xt, ys, yt, x0, y0, cycle):
@@ -241,14 +281,14 @@ def move(xs, xt, ys, yt, x0, y0, cycle):
     return (f'<animateTransform attributeName="transform" type="translate" calcMode="discrete" '
             f'values="{";".join(values)}" '
             f'keyTimes="{";".join(f"{min(t / cycle, 1):.5f}" for t in times)}" '
-            f'dur="{cycle}s" repeatCount="indefinite"/>')
+            f'dur="{cycle}s" fill="freeze"/>')
 
 
 def anim(attr, values, times, cycle):
     v = ";".join(str(round(x, 2)) if isinstance(x, float) else str(x) for x in values)
     k = ";".join(f"{min(x / cycle, 1):.5f}" for x in times)
     return (f'<animate attributeName="{attr}" calcMode="discrete" values="{v}" '
-            f'keyTimes="{k}" dur="{cycle}s" repeatCount="indefinite"/>')
+            f'keyTimes="{k}" dur="{cycle}s" fill="freeze"/>')
 
 
 def reveal(t0, cycle, fade=0.18):
@@ -256,7 +296,7 @@ def reveal(t0, cycle, fade=0.18):
     times = [0, max(t0 - fade, 0) / cycle, t0 / cycle, 1]
     return (f'<animate attributeName="opacity" calcMode="spline" values="0;0;1;1" '
             f'keyTimes="{";".join(f"{t:.5f}" for t in times)}" '
-            f'keySplines="{FADE_EASE};{FADE_EASE};{FADE_EASE}" dur="{cycle}s" repeatCount="indefinite"/>')
+            f'keySplines="{FADE_EASE};{FADE_EASE};{FADE_EASE}" dur="{cycle}s" fill="freeze"/>')
 
 
 def mono(x, y, text, fill):
@@ -265,11 +305,18 @@ def mono(x, y, text, fill):
             f'{html.escape(text)}</text>')
 
 
-def terminal(p):
-    lines, cycle, idle_at = schedule()
-    head, tail = chrome(p, TW, TH, TBAR)
-    top = MARGIN + TBAR + PAD_TOP
-    x, pw = MARGIN + PAD_X, len(PROMPT) * CW
+def terminal(p, c):
+    """The session types itself once and stays, so nothing leaves while it is being read.
+
+    Without any animation the drawing is the finished session: every line is
+    there from the start and the animation only holds it back.
+    """
+    cols = int((c.w - c.pad * 2) // CW)
+    lines, end = schedule(script(cols))
+    h = max(round(c.w / PHI), TBAR + PAD_TOP * 2 + len(lines) * LH)
+    head, tail = chrome(p, c, h, TBAR)
+    top = c.air + TBAR + PAD_TOP
+    x, pw = c.air + c.pad, len(PROMPT) * CW
     out, still, clips = [], [], []
     cur_x, cur_xt = [x + pw], [0.0]
     cur_y, cur_yt = [top + 3], [0.0]
@@ -280,12 +327,12 @@ def terminal(p):
         if kind == "gap":
             continue
         if kind == "cmd":
-            out.append(f'<g opacity="0">{mono(x, y, PROMPT, p["dim"])}{reveal(t0, cycle)}</g>')
+            out.append(f'<g>{mono(x, y, PROMPT, p["dim"])}{reveal(t0, end)}</g>')
             still.append(mono(x, y, PROMPT, p["dim"]))
             if text:
                 clips.append(
-                    f'<clipPath id="c{i}"><rect x="{x + pw:.1f}" y="{y - 17}" height="{LH}" width="0">'
-                    f'{anim("width", [0] + [round((n + 1) * CW, 1) for n in range(len(text))], [0] + steps, cycle)}'
+                    f'<clipPath id="c{i}"><rect x="{x + pw:.1f}" y="{y - 17}" height="{LH}" width="{len(text) * CW:.1f}">'
+                    f'{anim("width", [0] + [round((n + 1) * CW, 1) for n in range(len(text))], [0] + steps, end)}'
                     f'</rect></clipPath>')
                 out.append(f'<g clip-path="url(#c{i})">{mono(x + pw, y, text, p["text"])}</g>')
                 still.append(mono(x + pw, y, text, p["text"]))
@@ -303,53 +350,46 @@ def terminal(p):
                 cur_ot.append(steps[-1] + ENTER_S * 0.6)
         else:
             fill = p["dim"] if kind == "dim" else (p["key"] if kind == "key" else p["text"])
-            out.append(f'<g opacity="0">{mono(x, y, text, fill)}{reveal(t0, cycle)}</g>')
+            out.append(f'<g>{mono(x, y, text, fill)}{reveal(t0, end)}</g>')
             still.append(mono(x, y, text, fill))
-
-    t = idle_at
-    while t < cycle:
-        cur_o.append(len(cur_o) % 2)
-        cur_ot.append(t)
-        t += BLINK_S
 
     last_y = top + (len(lines) - 1) * LH + 17
     box = f'x="{x + pw:.1f}" y="{last_y - 14}" width="{CW}" height="18" rx="1" fill="{p["text"]}"'
-    cursor = (f'<g>{move(cur_x, cur_xt, cur_y, cur_yt, x + pw, last_y - 14, cycle)}'
-              f'<rect {box} opacity="0">{anim("opacity", cur_o, cur_ot, cycle)}</rect></g>')
+    blink = (f'<animate attributeName="opacity" calcMode="discrete" values="1;0" keyTimes="0;0.5" '
+             f'begin="{end}s" dur="{BLINK_S * 2}s" repeatCount="indefinite"/>')
+    cursor = (f'<g>{move(cur_x, cur_xt, cur_y, cur_yt, x + pw, last_y - 14, end)}'
+              f'<rect {box}>{anim("opacity", cur_o, cur_ot, end)}{blink}</rect></g>')
     still.append(f'<rect {box}/>')
 
     # Terminal names a window after the login, the working directory, the shell
     # and the grid. It joins them with em dashes; these are middots instead, so
-    # the bar reads as one line rather than a row of rules.
-    title = f"kevin@pradith \u00b7 ~ \u00b7 zsh \u00b7 {COLS}\u00d7{ROWS}"
-    title_w = len(title) * 6.4          # SF Pro Text at 13px, close enough to centre the icon
+    # the bar reads as one line rather than a row of rules. The narrow window
+    # has room for neither the grid nor the icon beside its buttons.
+    title, mid, icon = "kevin@pradith \u00b7 ~ \u00b7 zsh", c.air + c.w / 2, ""
+    if c is WIDE:
+        title += f" \u00b7 {cols}\u00d7{int((h - TBAR - PAD_TOP * 2) // LH)}"
+        mid += 10                       # the icon and its gap move the words off centre
+        icon = proxy(p, mid - len(title) * 3.2 - 21, c.air + 7)     # 6.4 a letter in SF Pro at 13px
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{TW + MARGIN * 2}" height="{TH + MARGIN * 2}" viewBox="0 0 {TW + MARGIN * 2} {TH + MARGIN * 2}" role="img" aria-labelledby="t d">
-<title id="t">kevin, security researcher and builder</title>
-<desc id="d">A macOS terminal window typing out a zsh session: whoami returns "kevin, security researcher and builder"; the principles are that files stay on your machine, with no upload, no telemetry and no build step, and that a report should be one a developer can act on rather than a severity number; the projects are {html.escape(prose(PROJECT_NAMES))}; the security focus is authorization, SSRF and exposed configuration; the stack is typescript, node, powershell, python, burp, docker and k8s.</desc>
-<style>
-.m {{ {MONO} font-size: {FS}px; }}
-.u {{ {UI} font-size: {HEADLINE}px; font-weight: 700; }}
-.still {{ display: none; }}
-@media (prefers-reduced-motion: reduce) {{
-  .typed {{ display: none; }}
-  .still {{ display: inline; }}
-}}
-</style>
-<defs>{"".join(clips)}</defs>
+    new = chr(10)
+    body = f'''<defs>{"".join(clips)}</defs>
 {head}
-{proxy(p, MARGIN + TW / 2 - title_w / 2 - 21, MARGIN + 7)}
-<text class="u" x="{MARGIN + TW / 2 + 10}" y="{MARGIN + 19}" text-anchor="middle" fill="{p["title"]}">{title}</text>
-<g class="typed">
-{chr(10).join(out)}
+{icon}
+<text class="u" x="{mid}" y="{c.air + 19}" text-anchor="middle" fill="{p["title"]}">{title}</text>
+<g class="moving">
+{new.join(out)}
 {cursor}
 </g>
 <g class="still">
-{chr(10).join(still)}
+{new.join(still)}
 </g>
-{tail}
-</svg>
-'''
+{tail}'''
+    desc = (f'A macOS terminal window typing out a zsh session. whoami answers "{WHO[0]}" and "{WHO[1]}". '
+            f'The principles: {" ".join(PRINCIPLES)} The projects: {prose(PROJECT_NAMES)}. '
+            f'The security focus: {FOCUS} The stack: {prose(STACK)}. '
+            f'Open for freelance work: {FREELANCE}.')
+    return document(c, h, WHO[0], desc, f'''.m {{ {MONO} font-size: {FS}px; }}
+.u {{ {UI} font-size: {HEADLINE}px; font-weight: 700; }}''', body)
 
 
 # --------------------------------------------------------------------------
@@ -365,7 +405,8 @@ def terminal(p):
 # rather than appearing on hover, and inner radii are concentric with the
 # window, so the capsules and the selection pills stay in the same family.
 
-FW, FH, FBAR, SIDE = 900, 344, 68, 180      # 900 / 344 = 2.6163, golden ratio squared
+FH, FBAR, SIDE = 344, 68, 180               # 900 / 344 = 2.6163, golden ratio squared
+NBAR, TAB = 84, 26                           # the narrow toolbar, with its row of tabs
 ROW, HEADER = 24, 24
 STRIPE = 8                                  # a list row is a capsule inset from both edges
 
@@ -376,29 +417,37 @@ SIDEBAR = ["AirDrop", "Recents", "Applications",
 # Size for Comments, so nothing on screen is invented: every date, credential
 # and placement below is the real one.
 # The two folders with no API behind them are typed by hand, so they live in
-# assets/data.json and not in this file. Edit that, then rebuild.
-HAND_ROWS = json.loads((pathlib.Path(__file__).parent / "data.json").read_text())
+# assets/data.json and not in this file. Edit that, then rebuild. The rows may
+# stand there in any order, the folders below sort them.
+HAND_ROWS = json.loads((HERE / "data.json").read_text())
 
 
+def standing(row):
+    """1st before 2nd before 88th, and a result in words after every number."""
+    return int(re.match(r"\d*", row[1])[0] or 1_000_000)
+
+
+# A column is (cell of the row, header, x, anchor) and x counts from the left of
+# the list. The rules are the lines between the headers. `sort` names the cell
+# the rows are in order of and which way, so the arrow in the header is true.
 FOLDERS = {
     "projects": dict(
-        icon="folder", disclosure=True,
-        columns=[("Name", 50, "start"), ("Date Modified", 300, "start"),
-                 ("Size", 550, "end"), ("Tags", 574, "start")],
-        rules=[290, 460, 560],
-        rows=PROJECTS),
+        icon="folder", sort=(0, "up"), rows=PROJECTS,
+        wide=([(0, "Name", 50, "start"), (1, "Date Modified", 300, "start"),
+               (2, "Size", 550, "end"), (3, "Tags", 574, "start")], [290, 460, 560]),
+        narrow=([(0, "Name", 36, "start"), (3, "Tags", 172, "start"), (1, "Date", 350, "end")], [162, 272])),
     "certifications": dict(
-        icon="doc", disclosure=False,
-        columns=[("Name", 50, "start"), ("Kind", 330, "start"),
-                 ("Date Modified", 460, "start"), ("Comments", 600, "start")],
-        rules=[320, 450, 590],
-        rows=HAND_ROWS["certifications"]),
+        icon="doc", sort=(2, "down"),
+        rows=sorted(HAND_ROWS["certifications"], key=lambda row: datetime.strptime(row[2], "%b %Y"), reverse=True),
+        wide=([(0, "Name", 50, "start"), (1, "Kind", 290, "start"),
+               (2, "Date Modified", 440, "start"), (3, "Comments", 560, "start")], [280, 430, 550]),
+        narrow=([(0, "Name", 36, "start"), (1, "Kind", 172, "start"), (2, "Date", 350, "end")], [162, 288])),
     "awards": dict(
-        icon="doc", disclosure=False,
-        columns=[("Name", 50, "start"), ("Kind", 300, "start"),
-                 ("Date Modified", 430, "start"), ("Comments", 545, "start")],
-        rules=[290, 420, 535],
-        rows=HAND_ROWS["awards"]),
+        icon="doc", sort=(1, "up"),
+        rows=sorted(HAND_ROWS["awards"], key=standing),
+        wide=([(0, "Name", 50, "start"), (1, "Kind", 255, "start"),
+               (2, "Date Modified", 360, "start"), (3, "Comments", 460, "start")], [245, 350, 450]),
+        narrow=([(0, "Name", 36, "start"), (1, "Kind", 172, "start"), (2, "Date", 350, "end")], [162, 288])),
 }
 
 FINDER_LIGHT = dict(body="#ffffff", bar="#f0f0f2", panel="#f6f6f8", alt="#f7f7f8", btn="#e4e4e7",
@@ -518,7 +567,6 @@ CYCLE = DWELL * len(KEYS)
 # SwiftUI's smooth spring settles without overshoot, so movement decelerates
 # hard and stops, while a cross dissolve wants a symmetric curve. Neither list
 # may end in a semicolon: Chrome drops the whole animation if it does.
-EASE = "0 0 0.58 1"              # the plain ease-out, still used by the graph
 FADE_EASE = "0.4 0 0.2 1"        # symmetric, for opacity
 MOVE_EASE = "0.32 0.72 0 1"      # spring-like, for anything that travels
 FADE, SLIDE, DRIFT = 0.36, 0.5, 6.0
@@ -560,28 +608,26 @@ def settle(i):
     return keyframes("translate", values, times, [MOVE_EASE] * (len(values) - 1), CYCLE)
 
 
-def pill_track(y_of):
-    """One selection pill for the whole window, sliding row to row.
+def pill_track(stops):
+    """One selection pill for the whole window, sliding from folder to folder.
 
-    It travels on a transform rather than on its own y, so the browser moves a
-    composited layer instead of laying the rect out again on every frame, and
-    it leaves on MOVE_EASE, the curve a SwiftUI smooth spring settles along.
+    It travels on a transform rather than on its own x and y, so the browser
+    moves a composited layer instead of laying the rect out again on every
+    frame, and it leaves on MOVE_EASE, the curve a SwiftUI smooth spring
+    settles along.
     """
-    home = y_of(KEYS[0])
-    values, times, splines = [], [], []
-    for i in range(len(KEYS)):
-        dy = y_of(KEYS[i]) - home
-        values += [f"0 {dy}", f"0 {dy}"]
+    (hx, hy), values, times = stops[0], [], []
+    for i, (x, y) in enumerate(stops):
+        values += [f"{x - hx:g} {y - hy:g}"] * 2
         times += [i * DWELL / CYCLE, ((i + 1) * DWELL - SLIDE) / CYCLE]
-        splines += [MOVE_EASE, MOVE_EASE]
     values.append("0 0")
     times.append(1.0)
-    return keyframes("translate", values, times, splines[:len(values) - 1], CYCLE)
+    return keyframes("translate", values, times, [MOVE_EASE] * (len(values) - 1), CYCLE)
 
 
 def cycled(parts, mover=None):
     """Wrap one fragment per folder so exactly one shows at a time."""
-    out = ['<g class="cycle">']
+    out = ['<g class="moving">']
     for i, part in enumerate(parts):
         extra = mover(i) if mover else ""
         out.append(f'<g opacity="{1 if i == 0 else 0}">{show(i)}<g>{extra}{part}</g></g>')
@@ -589,53 +635,104 @@ def cycled(parts, mover=None):
     return "".join(out)
 
 
-def pane(p, key):
-    """The white sidebar label for one folder, then its column headers and rows."""
+def listing(p, key, layout, x, y, w):
+    """The column headers and rows of one folder, in a list w wide that starts at x, y."""
     spec = FOLDERS[key]
-    ox = oy = MARGIN
-    cx = ox + SIDE
-    sy = oy + FBAR + 16 + SIDEBAR.index(key) * 28
-    label = (side_glyph(key, ox + 20, sy + 5, "#ffffff")
-             + f'<text class="b" x="{ox + 46}" y="{sy + 17}" fill="#ffffff">{key}</text>')
+    columns, rules = spec[layout]
+    sorted_by, way = spec["sort"]
+    names_at = columns[0][2]
+    out = [f'<path d="M{x + at} {y + 6}v{HEADER - 12}" stroke="{p["hair"]}" stroke-width="1"/>' for at in rules]
 
-    out = []
-    hy = oy + FBAR
-    for sx in spec["rules"]:
-        out.append(f'<path d="M{cx + sx} {hy + 6}v{HEADER - 12}" stroke="{p["hair"]}" stroke-width="1"/>')
-    for n, (lbl, lx, anchor) in enumerate(spec["columns"]):
-        weight = ' font-weight="700"' if n == 0 else ''
-        out.append(f'<text class="s" x="{cx + lx}" y="{hy + 17}" text-anchor="{anchor}"{weight} '
-                   f'fill="{p["dim"]}">{lbl}</text>')
-    out.append(f'<path d="M{cx + spec["rules"][0] - 18} {hy + 14}l3.5-4 3.5 4" fill="none" stroke="{p["dim"]}" '
-               f'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>')
+    for n, (cell, label, at, anchor) in enumerate(columns):
+        weight = ""
+        if cell == sorted_by:
+            # the arrow ends its column, and a label that ends there too makes room
+            weight = ' font-weight="700"'
+            edge = x + (rules[n] if n < len(rules) else w) - 18
+            at -= 14 if anchor == "end" else 0
+            tip = f"{y + 14}l3.5-4 3.5 4" if way == "up" else f"{y + 10}l3.5 4 3.5-4"
+            out.append(f'<path d="M{edge} {tip}" fill="none" stroke="{p["dim"]}" '
+                       f'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>')
+        out.append(f'<text class="s" x="{x + at}" y="{y + 17}" text-anchor="{anchor}"{weight} '
+                   f'fill="{p["dim"]}">{label}</text>')
 
     for n, cells in enumerate(spec["rows"]):
-        y = hy + HEADER + n * ROW
+        ry = y + HEADER + n * ROW
         if n % 2:
-            out.append(f'<rect x="{cx + STRIPE}" y="{y}" width="{FW - SIDE - STRIPE * 2}" '
+            out.append(f'<rect x="{x + STRIPE}" y="{ry}" width="{w - STRIPE * 2}" '
                        f'height="{ROW}" rx="6" fill="{p["alt"]}"/>')
-        if spec["disclosure"]:
-            out.append(f'<path d="M{cx + 14} {y + 8}l4 4-4 4" fill="none" stroke="{p["dim"]}" stroke-width="1.5" '
+        if spec["icon"] == "folder" and layout == "wide":
+            out.append(f'<path d="M{x + 14} {ry + 8}l4 4-4 4" fill="none" stroke="{p["dim"]}" stroke-width="1.5" '
                        f'stroke-linecap="round" stroke-linejoin="round"/>')
-        out.append(row_icon(spec["icon"], cx + 26, y + 4, p))
-        out.append(f'<text class="b" x="{cx + 50}" y="{y + 16}" fill="{p["text"]}">{cells[0]}</text>')
-        for (lbl, lx, anchor), value in zip(spec["columns"][1:], cells[1:]):
+        out.append(row_icon(spec["icon"], x + names_at - 24, ry + 4, p))
+        for cell, _, at, anchor in columns:
+            value, fill = cells[cell], p["dim"] if cell else p["text"]
             if isinstance(value, tuple):      # a Finder tag: coloured dot plus name
-                out.append(f'<circle cx="{cx + lx + 4}" cy="{y + 12}" r="4.5" fill="{value[1]}"/>')
-                out.append(f'<text class="b" x="{cx + lx + 16}" y="{y + 16}" fill="{p["dim"]}">{value[0]}</text>')
-            else:
-                out.append(f'<text class="b" x="{cx + lx}" y="{y + 16}" text-anchor="{anchor}" '
-                           f'fill="{p["dim"]}">{html.escape(value)}</text>')
-    return label, "".join(out)
+                value, tint = value
+                out.append(f'<circle cx="{x + at + 4}" cy="{ry + 12}" r="4.5" fill="{tint}"/>')
+                at += 16
+            if layout == "narrow":            # no room for the hour, and Finder hides an extension by default
+                value = value.split(" at ")[0].removesuffix(".pdf")
+            out.append(f'<text class="{"d" if cell else "b"}" x="{x + at}" y="{ry + 16}" text-anchor="{anchor}" '
+                       f'fill="{fill}">{html.escape(value)}</text>')
+    return "".join(out)
 
 
-def finder(p):
-    """One window whose selection walks the sidebar, a folder every DWELL seconds."""
-    ox = oy = MARGIN
+def finder_document(c, h, body):
+    """What the wide and the narrow window share: their words for a screen reader and their type sizes."""
+    holds = ". ".join(f"{key} holds " + prose(
+        row[0] if key == "projects" else f"{row[0]} ({row[1]}, {row[2]})" for row in FOLDERS[key]["rows"]) for key in KEYS)
+    desc = (f"A macOS Tahoe Finder window in list view. The selection slides from one folder to the next every "
+            f"{DWELL:.0f} seconds and the listing cross dissolves with it. {holds}.")
+    return document(c, h, f"A Finder window walking through {prose(KEYS)}", desc, f'''.w {{ {UI} font-size: {HEADLINE}px; font-weight: 700; }}
+.b {{ {UI} font-size: {BODY}px; }}
+.d {{ {UI} font-size: {BODY if c is WIDE else BODY - 1}px; }}
+.s {{ {UI} font-size: {SUBHEAD}px; font-weight: 500; }}
+.c {{ {UI} font-size: {CAPTION}px; }}''', "".join(body))
+
+
+def finder(p, c):
+    """One window whose selection walks the folders, a folder every DWELL seconds."""
+    return finder_wide(p, c) if c is WIDE else finder_narrow(p, c)
+
+
+def finder_narrow(p, c):
+    """The window with its sidebar hidden: the folders are tabs under the toolbar."""
+    ox = oy = c.air
+    h = NBAR + HEADER + ROW * max(len(FOLDERS[key]["rows"]) for key in KEYS) + 10
+    head, tail = chrome(p, c, h, NBAR, FRADIUS)
+    gy, ty = oy + 11, oy + 50
+    step = (c.w - 20) / len(KEYS)
+
+    def tab(key, fill):
+        return (f'<text class="d" x="{ox + 10 + (KEYS.index(key) + 0.5) * step:.1f}" y="{ty + 17}" '
+                f'text-anchor="middle" fill="{fill}">{key}</text>')
+
+    pill = f'<rect x="{ox + 12}" y="{ty + 2}" width="{step - 4:.1f}" height="{TAB - 4}" rx="{TAB / 2 - 2}" fill="{p["seg"]}"/>'
+    body = [head,
+            capsule(p, ox + 10, ty, c.w - 20, TAB),
+            f'<g class="moving">{pill_track([(n * step, 0) for n in range(len(KEYS))])}{pill}</g>',
+            f'<g class="still">{pill}</g>',
+            *(tab(key, p["dim"]) for key in KEYS),
+            cycled([tab(key, p["title"]) for key in KEYS]),
+            f'<path d="M{ox} {oy + NBAR + HEADER}h{c.w}" stroke="{p["hair"]}" stroke-width="1"/>',
+            cycled([listing(p, key, "narrow", ox, oy + NBAR, c.w) for key in KEYS], settle),
+            tail,
+            cycled([f'<text class="w" x="{ox + 98}" y="{gy + 20}" fill="{p["title"]}">{key}</text>' for key in KEYS])]
+    gx = ox + c.w - 12
+    for name in ("search", "tag", "share"):
+        gx -= 42
+        body += [capsule(p, gx, gy, 38, 30), tool_glyph(p, name, gx + 11, gy + 7)]
+    return finder_document(c, h, body)
+
+
+def finder_wide(p, c):
+    """The whole window: the sidebar runs edge to edge, corner to corner, and the
+    toolbar glass covers only the content half, so the window controls sit on the
+    sidebar."""
+    ox = oy = c.air
     cx = ox + SIDE
-    # The sidebar runs edge to edge, corner to corner, and the toolbar glass
-    # covers only the content half, so the window controls sit on the sidebar.
-    head, tail = chrome(p, FW, FH, FBAR, FRADIUS, bar_x0=SIDE)
+    head, tail = chrome(p, c, FH, FBAR, FRADIUS, bar_x0=SIDE)
     body = [head]
     body.append(f'<rect x="{ox}" y="{oy}" width="{SIDE}" height="{FH}" fill="{p["panel"]}"/>')
     body.append(f'<path d="M{cx + 0.5} {oy}v{FH}" stroke="{p["hair"]}" stroke-width="1"/>')
@@ -646,38 +743,37 @@ def finder(p):
     def row_y(item):
         return py + 16 + SIDEBAR.index(item) * 28
 
+    def side_row(item, glyph, text):
+        return (side_glyph(item, ox + 20, row_y(item) + 5, glyph)
+                + f'<text class="b" x="{ox + 46}" y="{row_y(item) + 17}" fill="{text}">{item}</text>')
+
     # the selection is one pill that travels, rather than six that blink
     pill = (f'<rect x="{ox + 8}" y="{row_y(KEYS[0])}" width="{SIDE - 16}" height="26" '
             f'rx="8" fill="{p["sel"]}"/>')
-    body.append(f'<g class="cycle">{pill_track(row_y)}{pill}</g>')
+    body.append(f'<g class="moving">{pill_track([(0, row_y(key)) for key in KEYS])}{pill}</g>')
     body.append(f'<g class="still">{pill}</g>')
+    body += [side_row(item, p["glyph"], p["text"]) for item in SIDEBAR]
 
-    for item in SIDEBAR:
-        y = row_y(item)
-        body.append(side_glyph(item, ox + 20, y + 5, p["glyph"]))
-        body.append(f'<text class="b" x="{ox + 46}" y="{y + 17}" fill="{p["text"]}">{item}</text>')
-
-    body.append(f'<path d="M{cx} {oy + FBAR + HEADER}h{FW - SIDE}" stroke="{p["hair"]}" stroke-width="1"/>')
-    panes = [pane(p, key) for key in KEYS]
-    body.append(cycled([label for label, _ in panes]))
-    body.append(cycled([listing for _, listing in panes], settle))
+    body.append(f'<path d="M{cx} {oy + FBAR + HEADER}h{c.w - SIDE}" stroke="{p["hair"]}" stroke-width="1"/>')
+    body.append(cycled([side_row(key, "#ffffff", "#ffffff") for key in KEYS]))
+    body.append(cycled([listing(p, key, "wide", cx, py, c.w - SIDE) for key in KEYS], settle))
     body.append(tail)
 
     # toolbar, above the clip so the glyphs stay crisp. Tahoe keeps the button
     # groups on permanent glass and writes the group name underneath.
     gy, cap_y = oy + 12, oy + 58
-    tb = [capsule(p, cx + 12, gy, 66, 30),
-          f'<path d="M{cx + 33} {gy + 9}l-5 6 5 6" fill="none" stroke="{p["glyph"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-          f'<path d="M{cx + 45.5} {gy + 6}v18" stroke="{p["hair"]}" stroke-width="1"/>',
-          f'<path d="M{cx + 58} {gy + 9}l5 6-5 6" fill="none" stroke="{p["glyph"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-          f'<text class="c" x="{cx + 45}" y="{cap_y}" text-anchor="middle" fill="{p["dim"]}">Back/Forward</text>',
-          cycled([f'<text class="w" x="{cx + 132}" y="{gy + 20}" fill="{p["title"]}">{key}</text>' for key in KEYS])]
+    body += [capsule(p, cx + 12, gy, 66, 30),
+             f'<path d="M{cx + 33} {gy + 9}l-5 6 5 6" fill="none" stroke="{p["glyph"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+             f'<path d="M{cx + 45.5} {gy + 6}v18" stroke="{p["hair"]}" stroke-width="1"/>',
+             f'<path d="M{cx + 58} {gy + 9}l5 6-5 6" fill="none" stroke="{p["glyph"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+             f'<text class="c" x="{cx + 45}" y="{cap_y}" text-anchor="middle" fill="{p["dim"]}">Back/Forward</text>',
+             cycled([f'<text class="w" x="{cx + 132}" y="{gy + 20}" fill="{p["title"]}">{key}</text>' for key in KEYS])]
 
     # the view switcher carries four modes on one piece of glass, list selected
     groups = [(("icons", "list", "columns", "gallery"), "View"), (("group",), "Group"),
               (("share",), "Share"), (("tag",), "Edit Tags"), (("more",), "Action"),
               (("search",), "Search")]
-    gx = ox + FW - 16
+    gx = ox + c.w - 16
     for names, caption in reversed(groups):
         # the glass is cut to fit its symbols, so every group keeps the same
         # 14 point breathing room whether it holds one symbol or four, and the
@@ -685,36 +781,16 @@ def finder(p):
         run = 30 * (len(names) - 1) + GLYPH_W.get(names[-1], 16)
         w = run + GPAD_X * 2
         gx -= w
-        tb.append(capsule(p, gx, gy, w, 30))
+        body.append(capsule(p, gx, gy, w, 30))
         x0 = gx + GPAD_X
         for n, name in enumerate(names):
             if name == "list":
-                tb.append(f'<rect x="{x0 + n * 30 - 6}" y="{gy + 3}" width="28" height="24" rx="7" '
-                          f'fill="{p["seg"]}"/>')
-            tb.append(tool_glyph(p, name, x0 + n * 30, gy + 7))
-        tb.append(f'<text class="c" x="{gx + w / 2}" y="{cap_y}" text-anchor="middle" fill="{p["dim"]}">{caption}</text>')
+                body.append(f'<rect x="{x0 + n * 30 - 6}" y="{gy + 3}" width="28" height="24" rx="7" '
+                            f'fill="{p["seg"]}"/>')
+            body.append(tool_glyph(p, name, x0 + n * 30, gy + 7))
+        body.append(f'<text class="c" x="{gx + w / 2}" y="{cap_y}" text-anchor="middle" fill="{p["dim"]}">{caption}</text>')
         gx -= 8
-
-    listing = ". ".join(
-        key + " holds " + ", ".join(row[0] for row in FOLDERS[key]["rows"]) for key in KEYS)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{FW + MARGIN * 2}" height="{FH + MARGIN * 2}" viewBox="0 0 {FW + MARGIN * 2} {FH + MARGIN * 2}" role="img" aria-labelledby="t d">
-<title id="t">A Finder window walking through {", ".join(KEYS[:-1])} and {KEYS[-1]}</title>
-<desc id="d">A macOS Tahoe Finder window in list view. The sidebar selection slides from one folder to the next every {DWELL:.0f} seconds and the listing cross dissolves with it. {html.escape(listing)}.</desc>
-<style>
-.w {{ {UI} font-size: {HEADLINE}px; font-weight: 700; }}
-.b {{ {UI} font-size: {BODY}px; }}
-.s {{ {UI} font-size: {SUBHEAD}px; font-weight: 500; }}
-.c {{ {UI} font-size: {CAPTION}px; }}
-.still {{ display: none; }}
-@media (prefers-reduced-motion: reduce) {{
-  .cycle {{ display: none; }}
-  .still {{ display: inline; }}
-}}
-</style>
-{"".join(body)}
-{"".join(tb)}
-</svg>
-'''
+    return finder_document(c, FH, body)
 
 
 # --------------------------------------------------------------------------
@@ -729,90 +805,87 @@ def finder(p):
 
 GTOTAL, GSTART, WEEKS = contribution_year()
 
-GW, GH, GBAR = 900, 212, 28          # 900 / 212 = 4.25, near the golden ratio cubed
-LABEL, GPAD = 34, 34                 # weekday gutter, then the terminal's own padding
-GRID_W = GW - GPAD * 2 - LABEL
-GAP = 3.2                            # 53 columns land exactly on the grid width
-STEP = (GRID_W + GAP) / 53
-CELL = STEP - GAP
+GBAR, GHEAD = 28, 26                 # the title bar, then the month names above a row of weeks
 REVEAL, GFADE = 0.03, 0.5            # a column every 30ms, each fading in over 500ms
 SWEEP, SWEEP_IN = 7.0, 1.7           # then a specular pass every 7s, crossing in 1.7s
 
-GRAPH_LIGHT = dict(empty="#ebedf0", scale=["#9be9a8", "#40c463", "#30a14e", "#216e39"])
-GRAPH_DARK = dict(empty="#2b2b2e", scale=["#0e4429", "#006d32", "#26a641", "#39d353"])
-GRAPHS = {"light": GRAPH_LIGHT, "dark": GRAPH_DARK}
 
-
-def graph(p, g):
-    head, tail = chrome(p, GW, GH, GBAR)
-    ox = oy = MARGIN
-    gx = ox + GPAD + LABEL
-    gy = oy + GBAR + 26
-    grid_h = 7 * STEP - GAP
+def graph(p, c):
+    """The year in one row of weeks, or in two where one would leave a day four pixels wide."""
+    bands, gutter, gap, foot, small = (1, 34, 3.2, 55, 11) if c is WIDE else (2, 28, 2.2, 42, 12)
+    per = math.ceil(len(WEEKS) / bands)
+    ox = oy = c.air
+    gx = ox + c.pad + gutter
+    grid_w = c.w - c.pad * 2 - gutter
+    step = (grid_w + gap) / per
+    cell = step - gap
+    radius = round(cell * 0.294, 1)
+    grid_h = 7 * step - gap
+    tops = [oy + GBAR + GHEAD + n * (grid_h + GHEAD) for n in range(bands)]
+    h = round(GBAR + bands * (GHEAD + grid_h) + foot)
+    head, tail = chrome(p, c, h, GBAR)
     fill_in = round(0.4 + len(WEEKS) * REVEAL + GFADE, 2)   # the year draws once, then stays
 
-    body = [head]
-    body.append(f'<line x1="{ox}" y1="{oy + GBAR}" x2="{ox + GW}" y2="{oy + GBAR}" stroke="{p["hair"]}" stroke-width="1"/>')
+    def label(x, y, text, anchor="start"):
+        return f'<text class="g" x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" fill="{p["dim"]}">{text}</text>'
+
+    def day(x, y, fill=""):
+        paint = f' fill="{fill}"' if fill else ""
+        return f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell:.2f}" height="{cell:.2f}" rx="{radius}"{paint}/>'
+
+    body = [head, f'<path d="M{ox} {oy + GBAR}h{c.w}" stroke="{p["hair"]}" stroke-width="1"/>']
+    for top in tops:
+        body += [label(ox + c.pad, top + row * step + cell - 2, name) for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri"))]
 
     # a month label above the first column that opens a new month, as GitHub does
     seen = GSTART.month
-    for i in range(len(WEEKS)):
-        d = GSTART + timedelta(days=7 * i)
-        if d.month != seen:
-            seen = d.month
-            body.append(f'<text class="g" x="{gx + i * STEP:.1f}" y="{gy - 9}" fill="{p["dim"]}">{d.strftime("%b")}</text>')
-    for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        body.append(f'<text class="g" x="{ox + GPAD}" y="{gy + row * STEP + CELL - 2:.1f}" fill="{p["dim"]}">{name}</text>')
-
     cells, still, tiles = [], [], []
     for i, week in enumerate(WEEKS):
-        col = []
-        for row, lvl in enumerate(week):
-            if lvl == "_":
-                continue
-            fill = g["empty"] if lvl == "0" else g["scale"][int(lvl) - 1]
-            box = (f'x="{gx + i * STEP:.1f}" y="{gy + row * STEP:.1f}" '
-                   f'width="{CELL:.2f}" height="{CELL:.2f}" rx="3.5"')
-            col.append(f'<rect {box} fill="{fill}"/>')
-            tiles.append(f'<rect {box}/>')
-        still.extend(col)
+        band, column = divmod(i, per)
+        x, top = gx + column * step, tops[band]
+        first = GSTART + timedelta(days=7 * i)
+        if first.month != seen:
+            seen = first.month
+            body.append(label(x, top - 9, first.strftime("%b")))
+        days = [(top + row * step, int(lvl)) for row, lvl in enumerate(week) if lvl != "_"]
+        drawn = "".join(day(x, y, ([p["empty"]] + p["scale"])[lvl]) for y, lvl in days)
+        tiles += [day(x, y) for y, _ in days]
+        still.append(drawn)
         t = 0.4 + i * REVEAL
-        cells.append(f'<g opacity="1">{"".join(col)}<animate attributeName="opacity" calcMode="spline" '
+        cells.append(f'<g>{drawn}<animate attributeName="opacity" calcMode="spline" '
                      f'values="0;0;1;1" keyTimes="0;{t / fill_in:.5f};{(t + GFADE) / fill_in:.5f};1" '
-                     f'keySplines="{FADE_EASE};{FADE_EASE};{FADE_EASE}" dur="{fill_in}s" '
-                     f'repeatCount="1" fill="freeze"/></g>')
-    body.append(f'<g class="cycle">{"".join(cells)}</g><g class="still">{"".join(still)}</g>')
+                     f'keySplines="{FADE_EASE};{FADE_EASE};{FADE_EASE}" dur="{fill_in}s" fill="freeze"/></g>')
+    body.append(f'<g class="moving">{"".join(cells)}</g><g class="still">{"".join(still)}</g>')
 
     # the year holds, and the only thing that repeats is the specular pass, a
     # slow highlight crossing the finished grid the way light crosses glass
     # the highlight travels on a transform, so the band is one composited layer
     # sliding across rather than a rect whose geometry is rebuilt every frame
-    travel = GRID_W + 290
-    body.append(f'<g class="cycle" clip-path="url(#tiles)"><g transform="skewX(-14)">'
-                f'<rect x="{gx - 220:.0f}" y="{gy}" width="96" height="{grid_h:.1f}" fill="url(#sweep)">'
+    travel = grid_w + 290
+    body.append(f'<g class="moving" clip-path="url(#tiles)"><g transform="skewX(-14)">'
+                f'<rect x="{gx - 220:.0f}" y="{tops[0]:.1f}" width="96" height="{tops[-1] - tops[0] + grid_h:.1f}" fill="url(#sweep)">'
                 f'<animateTransform attributeName="transform" type="translate" '
                 f'values="0 0;{travel:.0f} 0;{travel:.0f} 0" '
                 f'keyTimes="0;{SWEEP_IN / SWEEP:.5f};1" calcMode="spline" keySplines="{FADE_EASE};0 0 1 1" '
                 f'begin="{fill_in}s" dur="{SWEEP}s" repeatCount="indefinite"/></rect></g></g>')
 
-    ly = gy + grid_h + 24
-    body.append(f'<text class="g" x="{gx}" y="{ly:.1f}" fill="{p["dim"]}">{GTOTAL} contributions in the last year</text>')
-    lx = ox + GW - GPAD - 5 * STEP - 34
-    body.append(f'<text class="g" x="{lx - 8:.1f}" y="{ly:.1f}" text-anchor="end" fill="{p["dim"]}">Less</text>')
-    for n, fill in enumerate([g["empty"]] + g["scale"]):
-        body.append(f'<rect x="{lx + n * STEP:.1f}" y="{ly - 10:.1f}" width="{CELL}" height="{CELL}" rx="3.5" fill="{fill}"/>')
-    body.append(f'<text class="g" x="{lx + 5 * STEP + 6:.1f}" y="{ly:.1f}" fill="{p["dim"]}">More</text>')
+    # the narrow window has no room for the whole sentence, and its title says the rest
+    ly = tops[-1] + grid_h + 24
+    total = f"{GTOTAL:,} contributions in the last year"
+    body.append(label(gx, ly, total) if c is WIDE else label(ox + c.pad, ly, f"{GTOTAL:,} in the last year"))
+    lx = ox + c.w - c.pad - 5 * step - 34
+    body.append(label(lx - 8, ly, "Less", "end"))
+    body += [day(lx + n * step, ly - 10, fill) for n, fill in enumerate([p["empty"]] + p["scale"])]
+    body.append(label(lx + 5 * step + 6, ly, "More"))
     body.append(tail)
+    body.append(f'<text class="u" x="{ox + c.w / 2}" y="{oy + 19}" text-anchor="middle" fill="{p["title"]}">contributions</text>')
 
     # the calendar pads the current week out to Saturday, and those days carry
     # no data-date, so count only as far as the last real day or the label
     # claims a year ending days from now
     span = 7 * (len(WEEKS) - 1) + len(WEEKS[-1].rstrip("_")) - 1
     end = (GSTART + timedelta(days=span)).strftime("%d %B %Y")
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{GW + MARGIN * 2}" height="{GH + MARGIN * 2}" viewBox="0 0 {GW + MARGIN * 2} {GH + MARGIN * 2}" role="img" aria-labelledby="t d">
-<title id="t">{GTOTAL} contributions in the last year</title>
-<desc id="d">The GitHub contribution calendar for the year ending {end}, {GTOTAL} contributions in all, drawn as a macOS panel. The weeks fill in from left to right.</desc>
-<defs>
+    defs = f'''<defs>
 <clipPath id="tiles">{"".join(tiles)}</clipPath>
 <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
 <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
@@ -820,47 +893,47 @@ def graph(p, g):
 <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
 </linearGradient>
 </defs>
-<style>
-.u {{ {UI} font-size: {HEADLINE}px; font-weight: 700; }}
-.g {{ {UI} font-size: 11px; }}
-.still {{ display: none; }}
-@media (prefers-reduced-motion: reduce) {{
-  .cycle {{ display: none; }}
-  .still {{ display: inline; }}
-}}
-</style>
-{"".join(body)}
-<text class="u" x="{MARGIN + GW / 2}" y="{MARGIN + 19}" text-anchor="middle" fill="{p["title"]}">contributions</text>
-</svg>
 '''
+    desc = (f"The GitHub contribution calendar for the year ending {end}, {GTOTAL:,} contributions in all, "
+            f"drawn as a macOS panel. The weeks fill in from left to right.")
+    return document(c, h, total, desc, f'''.u {{ {UI} font-size: {HEADLINE}px; font-weight: 700; }}
+.g {{ {UI} font-size: {small}px; }}''', defs + "".join(body))
 
 
 def check():
-    """The two list helpers, checked on every build so a bad edit fails here
-    rather than shipping a terminal line that reads wrong."""
+    """What the drawings rely on, checked on every build so a bad edit fails here
+    rather than shipping a window that reads wrong."""
     assert prose([]) == ""
     assert prose(["qr.in"]) == "qr.in"
     assert prose(["a", "b"]) == "a and b"
     assert prose(["a", "b", "c"]) == "a, b and c"
-    assert ls_line([], COLS) == ""
-    assert ls_line(["a", "b"], COLS) == "a    b"
-    assert ls_line(["aaa", "bbb", "ccc"], 12) == "aaa    bbb"
-    assert ls_line(["one-very-long-repository-name"], 5) == "one-very-long-repository-name"
+    for cols in (43, 106):
+        assert all(len(PROMPT) * (kind == "cmd") + len(text) <= cols for kind, text in script(cols)), "a line leaves the terminal"
+    for key, spec in FOLDERS.items():
+        assert len(spec["rows"]) <= (FH - FBAR - HEADER) // ROW, f"{key} has more rows than its window"
+
+
+def sound(svg):
+    """A browser drops an animation with a wrong list without a word, so every list is measured."""
+    for el in ET.fromstring(svg).iter():
+        if "keyTimes" not in el.attrib:
+            continue
+        times = [float(t) for t in el.get("keyTimes").split(";")]
+        assert times[0] == 0 and times == sorted(times) and times[-1] <= 1, f"keyTimes out of order: {times}"
+        assert len(times) == len(el.get("values").split(";")), "keyTimes and values differ in number"
+        if el.get("calcMode") == "spline":
+            assert times[-1] == 1, "a spline has to end at exactly 1"
+            assert len(el.get("keySplines").split(";")) == len(times) - 1, "one spline too many or too few"
+    return svg
 
 
 if __name__ == "__main__":
     check()
-    for name, palette in THEMES:
-        with open(f"assets/hero-{name}.svg", "w") as f:
-            f.write(terminal(palette))
-        print(f"assets/hero-{name}.svg")
-    for name, palette in FINDER_THEMES:
-        path = f"assets/finder-{name}.svg"
-        with open(path, "w") as f:
-            f.write(finder(palette))
-        print(path)
-    for name, palette in THEMES:
-        path = f"assets/graph-{name}.svg"
-        with open(path, "w") as f:
-            f.write(graph(palette, GRAPHS[name]))
-        print(path)
+    drawings = {f"{name}-{theme}{canvas.suffix}.svg": sound(draw(palette, canvas))
+                for name, draw, themes in (("hero", terminal, THEMES), ("finder", finder, FINDER_THEMES), ("graph", graph, THEMES))
+                for theme, palette in themes
+                for canvas in (WIDE, NARROW)}
+    # nothing is written until everything could be drawn, so a failure leaves yesterday's files alone
+    for name, svg in drawings.items():
+        (HERE / name).write_text(svg)
+        print(name)
