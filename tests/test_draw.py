@@ -1,0 +1,95 @@
+"""What has to hold whatever the site and the calendar say."""
+
+import copy
+import datetime
+import pathlib
+import re
+import unittest
+import xml.etree.ElementTree as ET
+from types import SimpleNamespace
+
+from draw import facts, year
+from draw.__main__ import build
+from draw.canvas import fit, width
+
+HOME = (pathlib.Path(__file__).parent / "home.html").read_text()
+HREF = re.compile(r'(?:href="|url\()#([^")]+)')
+
+
+def calendar(count_of):
+    """A year of days from a Sunday on, with the number that `count_of` gives for the place of each."""
+    first = datetime.date(2025, 12, 21)
+    days = [(first + datetime.timedelta(days=place), count_of(place)) for place in range(367)]
+    return SimpleNamespace(total=sum(count for _, count in days), days=days)
+
+
+class TheSite(unittest.TestCase):
+    def test_what_it_says_is_found(self):
+        self.assertEqual(facts.read(HOME), {
+            "roles": ["div", "spy"],
+            "status": "open for work",
+            "numbers": [{"value": "2", "label": "projects", "detail": "1 live"}, {"value": "#7", "label": "world", "detail": ""}],
+            "groups": [{"name": "Web", "projects": [{"title": "One & two", "note": ""}, {"title": "Three", "note": "1st place"}]}],
+            "seeking": "Say what you need.",
+            "email": "me@example.com",
+        })
+
+    def test_a_part_that_is_gone_is_an_error_and_not_an_empty_picture(self):
+        for part in 'id="projects"', 'data-lower=""', 'aria-label="Introduction"', "<p>Say what you need.</p>":
+            with self.subTest(part), self.assertRaises(LookupError):
+                facts.read(HOME.replace(part, ""))
+
+
+class ThePictures(unittest.TestCase):
+    said = facts.kept()
+
+    def check(self, files):
+        pictures = {name: text for name, text in files.items() if name.endswith(".svg")}
+        self.assertEqual(len(pictures), 20)
+        for name, svg in pictures.items():
+            with self.subTest(name):
+                ids = [element.get("id") for element in ET.fromstring(svg).iter() if element.get("id")]
+                self.assertEqual(len(ids), len(set(ids)), "an id is there twice")
+                self.assertLessEqual(set(HREF.findall(svg)), set(ids), "something refers to what is not there")
+                # An <img> loads nothing from elsewhere, and words in a font would look different on every machine.
+                self.assertNotRegex(svg.replace('xmlns="http://www.w3.org/2000/svg"', ""), r"https?:|<text|<image|@import|nan|inf\b")
+
+    def test_a_usual_year(self):
+        files = build(self.said, calendar(lambda place: place % 40))
+        self.check(files)
+        self.assertNotIn("$", files["README.md"])
+        self.assertEqual(files["README.md"].count("<img alt="), 5)
+
+    def test_a_year_without_anything(self):
+        self.check(build(self.said, calendar(lambda place: 0)))
+
+    def test_a_year_with_very_much(self):
+        self.check(build(self.said, calendar(lambda place: place * 30)))
+
+    def test_words_from_the_site_cannot_break_out(self):
+        said = copy.deepcopy(self.said)
+        said["groups"][0]["projects"][0]["title"] = "A & B's 'C'"
+        self.check(build(said, calendar(lambda place: 1)))
+
+    def test_a_letter_that_was_never_drawn_is_an_error(self):
+        said = copy.deepcopy(self.said)
+        said["groups"][0]["projects"][0]["title"] = "\u6f22"
+        with self.assertRaisesRegex(LookupError, "tools/letters.py"):
+            build(said, calendar(lambda place: 1))
+
+
+class TheMeasures(unittest.TestCase):
+    def test_words_get_smaller_only_when_they_must(self):
+        self.assertEqual(fit("short", 21, "500", 400), 21)
+        long = "a title that is far too long for the row it stands in"
+        self.assertAlmostEqual(width(long, fit(long, 21, "500", 200), "500"), 200)
+
+    def test_no_stack_is_higher_than_it_may_be(self):
+        for most in 1, 12, 13, 116, 700, 99_999:
+            with self.subTest(most):
+                worth = year.worth(SimpleNamespace(days=[(None, 0), (None, most)]))
+                self.assertLessEqual(-(-most // worth), year.MOST)
+
+
+if __name__ == "__main__":
+    unittest.main()

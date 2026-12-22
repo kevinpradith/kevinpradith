@@ -1,0 +1,94 @@
+{
+  "roles": [
+    "pentester",
+    "developer",
+    "designer"
+  ],
+  "status": "open for freelance",
+  "numbers": [
+    {
+      "value": "10",
+      "label": "projects",
+      "detail": "7 live"
+    },
+    {
+      "value": "8",
+      "label": "honors",
+      "detail": "2025–2026"
+    },
+    {
+      "value": "3",
+      "label": "national podiums",
+      "detail": "2 in 1st place"
+    },
+    {
+      "value": "#88",
+      "label": "international",
+      "detail": "EHAX CTF · 88th of 887"
+    },
+    {
+      "value": "5",
+      "label": "bootcamps",
+      "detail": "1 ongoing"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Web",
+      "projects": [
+        {
+          "title": "convert.in",
+          "note": ""
+        },
+        {
+          "title": "qr.in",
+          "note": ""
+        },
+        {
+          "title": "Lapor.in",
+          "note": "1st place, I/O Festival 2026"
+        },
+        {
+          "title": "HoldUp",
+          "note": "3rd place, INVENTION 2026"
+        },
+        {
+          "title": "Nalarin",
+          "note": ""
+        },
+        {
+          "title": "Stelegraphy",
+          "note": ""
+        },
+        {
+          "title": "WebSIJA",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "Desktop",
+      "projects": [
+        {
+          "title": "SnipSearch",
+          "note": ""
+        },
+        {
+          "title": "WhatsApp Web View",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "UI/UX",
+      "projects": [
+        {
+          "title": "Bloom",
+          "note": "1st place, TECHNOTAINMENT 2026"
+        }
+      ]
+    }
+  ],
+  "seeking": "Open for freelance work, whatever the project. Tell me what you need.",
+  "email": "hello@kevinpradith.cv"
+}
