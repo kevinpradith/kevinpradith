@@ -6,10 +6,11 @@ so that six months from now I do not have to rediscover any of it.
 
 ## What is actually here
 
-`README.md` is three centred `<picture>` blocks, nothing else. They show self
-hosted animated SVG files, drawn to match real macOS 26 Tahoe. No third party
-badge service, no shields.io, no github-readme-stats. Nothing calls out to
-anyone.
+`README.md` opens with who I am, what I can be hired for and where to find me,
+as real text and real links, because a picture can be neither searched nor
+clicked. Three centred `<picture>` blocks carry the rest. They show self hosted
+animated SVG files, drawn to match real macOS 26 Tahoe. No third party badge
+service, no shields.io, no github-readme-stats. Nothing calls out to anyone.
 
 `assets/build.py` is the only generator. It writes all twelve files:
 
