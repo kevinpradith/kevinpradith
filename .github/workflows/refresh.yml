@@ -1,20 +1,20 @@
-name: refresh profile artwork
+name: refresh
 
-# The README shows static SVG files, so nothing can be live at view time. This
-# rebuilds them once a day from the GitHub API and the contribution calendar.
-# The terminal carries a real login timestamp, so the drawing moves every day
-# and the commit always lands.
+# The README shows plain SVG files, so nothing in it is live when somebody looks. This draws them again
+# once a day, out of what kevinpradith.cv says and of the contribution calendar. The calendar moves on
+# every day, so there is always something to commit.
 #
-# The cron is set about six hours before the time the refresh should show up.
-# GitHub delivers the schedule event hours late, measured at 3.8 to 7.0 hours
-# across 37 consecutive days with a median of 6.2 in the last fortnight. That
-# is their scheduler, not something this file can fix, so 47 17 lands around
-# 07:00 in Jakarta. Re-measure with gh run list and move the hour if the drift
-# changes.
+# The cron is set about six hours before the refresh should show up: GitHub delivers the schedule event
+# 3.8 to 7.0 hours late (37 days measured, a median of 6.2 at the end). So 47 17 lands around 07:00 in
+# Jakarta. Measure again with gh run list and move the hour if that changes.
 
 on:
   schedule:
     - cron: "47 17 * * *"
+  # And at once when the words or the drawings were changed, for example in the editor on github.com.
+  push:
+    branches: [main]
+    paths: ["draw/**"]
   workflow_dispatch:
 
 # Nothing by default. The one job below asks for the one thing it needs.
@@ -33,16 +33,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Redraw the windows
+      - name: Draw everything
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 assets/build.py
+        run: python3 -m draw
 
-      - name: Commit whatever moved
+      - name: Commit what changed
+        # Also when the site could not be read. The calendar is from today then, and the run stays red.
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "Kevin Praditiansyah"
           git config user.email "kevinpradithh@gmail.com"
-          git add assets
+          git add README.md assets draw/facts.json
           git diff --cached --quiet && echo "nothing changed today" && exit 0
-          git commit -m "chore: refresh the profile artwork from today's GitHub data"
+          git commit -m "chore: draw the profile again with today's data"
           git push

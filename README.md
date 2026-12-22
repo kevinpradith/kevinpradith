@@ -1,56 +1,64 @@
-<h1 align="center">Kevin Praditiansyah</h1>
+<!-- Written by `python3 -m draw`. The words are in draw/page.md: change them there, not here. -->
 
-<p align="center">
-  Cyber Security Intern at NashTa Group, web penetration tester (CRTA) and front-end developer from Cimahi, Indonesia.<br>
-  Open for freelance work: pentests, websites, UI/UX design and IoT.
-</p>
+<p><a href="https://kevinpradith.cv/">
+<picture>
+<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-dark-wide.svg?v=9846e5a0">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-dark-narrow.svg?v=3523a64c" width="440">
+<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light-wide.svg?v=15ec7947">
+<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light-narrow.svg?v=1a512df4" width="440">
+<img alt="KEVIN in five drawn letters, over the words pentester, developer, designer. Opens kevinpradith.cv." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light-wide.svg?v=15ec7947" width="846">
+</picture>
+</a></p>
 
-<p align="center">
-  <a href="https://kevinpradith.cv">Website</a> ·
-  <a href="https://kevinpradith.cv/services">Services</a> ·
-  <a href="https://kevinpradith.cv/credentials">Credentials</a> ·
-  <a href="https://kevinpradith.cv/cv">CV</a> ·
-  <a href="https://www.linkedin.com/in/kevinpradith">LinkedIn</a> ·
-  <a href="mailto:hello@kevinpradith.cv">hello@kevinpradith.cv</a>
-</p>
+I'm **Kevin Praditiansyah**, a web penetration tester (CRTA) and front-end developer from Cimahi, Indonesia. Right now I'm a cyber security intern at NashTa Group.
 
-<p align="center">
-  <a href="https://kevinpradith.cv">
-    <picture>
-      <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-dark.svg?v=23">
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-dark-narrow.svg?v=23" width="440">
-      <source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light.svg?v=23">
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light-narrow.svg?v=23" width="440">
-      <img alt="A terminal session. whoami: Kevin Praditiansyah, web penetration tester and front-end developer, cyber security intern at NashTa Group. The principles: files stay on your machine, no upload, no telemetry, no build step, and a report a developer can act on, not a severity number." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/hero-light.svg?v=23" width="880">
-    </picture>
-  </a>
-</p>
+Open for freelance work: penetration tests, website and server hardening, Linux servers, websites, UI/UX design and IoT.
 
-## Highlights
+[Website](https://kevinpradith.cv/) · [Services](https://kevinpradith.cv/services) · [Credentials](https://kevinpradith.cv/credentials) · [CV](https://kevinpradith.cv/cv) · [LinkedIn](https://www.linkedin.com/in/kevinpradith) · [hello@kevinpradith.cv](mailto:hello@kevinpradith.cv)
 
-- **Certified Red Team Analyst (CRTA)**, CyberWarFare Labs, 2026 ([verify](https://labs.cyberwarfare.live/credential/achievement/6b25f323a8b7255d98e5db2f))
-- **1st place, national**: web development at I/O Festival 2026 and UI/UX design at Technotainment 2026
-- **2nd place, West Java**: LKS Cyber Security 2026
-- **88th of 887**: [EHAX CTF 2026](https://ctftime.org/event/3127), international
+<p><a href="https://kevinpradith.cv/credentials">
+<picture>
+<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-dark-wide.svg?v=7c2ca96a">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-dark-narrow.svg?v=c5e30f5f" width="440">
+<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-light-wide.svg?v=d20788c1">
+<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-light-narrow.svg?v=2be0969d" width="440">
+<img alt="In numbers: 10 projects (7 live), 8 honors (2025–2026), 3 national podiums (2 in 1st place), #88 international (EHAX CTF · 88th of 887), 5 bootcamps (1 ongoing). Opens the page where every certificate can be checked." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-light-wide.svg?v=d20788c1" width="846">
+</picture>
+</a></p>
 
-<p align="center">
-  <a href="https://kevinpradith.cv/credentials">
-    <picture>
-      <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-dark.svg?v=23">
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-dark-narrow.svg?v=23" width="440">
-      <source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-light.svg?v=23">
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-light-narrow.svg?v=23" width="440">
-      <img alt="A Finder window that walks through three folders: projects with the public repositories, certifications with CRTA, JEH and six Dicoding certificates, and awards with eight competition results. The credentials page lists the same certificates and results as text." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/finder-light.svg?v=23" width="880">
-    </picture>
-  </a>
-</p>
+- **Certified Red Team Analyst (CRTA)**, CyberWarFare Labs, 2026: [verify](https://labs.cyberwarfare.live/credential/achievement/6b25f323a8b7255d98e5db2f)
+- **1st place, national:** web development, I/O Festival 2026, with [Lapor.in](https://kevinpradith.cv/projects/lapor-in)
+- **1st place, national:** UI/UX design, Technotainment 2026, with [Bloom](https://kevinpradith.cv/projects/bloom)
+- **2nd place, West Java:** LKS Cyber Security 2026
+- **3rd place, national:** web design, INVENTION 2026, with [HoldUp](https://kevinpradith.cv/projects/holdup)
+- **88th of 887, international:** [EHAX CTF 2026](https://ctftime.org/event/3127)
 
-<p align="center">
-  <picture>
-    <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-dark.svg?v=23">
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-dark-narrow.svg?v=23" width="440">
-    <source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-light.svg?v=23">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-light-narrow.svg?v=23" width="440">
-    <img alt="A year of GitHub contributions, one square a day, with the total under the grid." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/graph-light.svg?v=23" width="880">
-  </picture>
-</p>
+<p><a href="https://kevinpradith.cv/#projects">
+<picture>
+<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/projects-dark-wide.svg?v=f454674c">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/projects-dark-narrow.svg?v=648184cc" width="440">
+<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/projects-light-wide.svg?v=4652cc3e">
+<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/projects-light-narrow.svg?v=3c948132" width="440">
+<img alt="My projects. Web: convert.in, qr.in, Lapor.in (1st place, I/O Festival 2026), HoldUp (3rd place, INVENTION 2026), Nalarin, Stelegraphy, WebSIJA; Desktop: SnipSearch, WhatsApp Web View; UI/UX: Bloom (1st place, TECHNOTAINMENT 2026). Opens the list, with a page about each." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/projects-light-wide.svg?v=4652cc3e" width="846">
+</picture>
+</a></p>
+
+<p><a href="https://github.com/kevinpradith?tab=repositories">
+<picture>
+<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-wide.svg?v=59f7ff07">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-narrow.svg?v=16b90019" width="440">
+<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=2ed63f5d">
+<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-narrow.svg?v=33296536" width="440">
+<img alt="1,958 contributions on GitHub in the last year, as a stack of blocks for every day. The busiest day was 11 December 2026, with 116. Opens my repositories." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=2ed63f5d" width="846">
+</picture>
+</a></p>
+
+<p><a href="mailto:hello@kevinpradith.cv">
+<picture>
+<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/contact-dark-wide.svg?v=35ba84d1">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/contact-dark-narrow.svg?v=64e839c0" width="440">
+<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/contact-light-wide.svg?v=96d6383a">
+<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/contact-light-narrow.svg?v=88e856d3" width="440">
+<img alt="Open for freelance work, whatever the project. Tell me what you need. Write to hello@kevinpradith.cv." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/contact-light-wide.svg?v=96d6383a" width="846">
+</picture>
+</a></p>

@@ -1,3 +1,5 @@
-# The six SVGs are build output. Collapse them in diffs and keep them out of
-# the language stats, so a daily refresh commit stays readable.
+# Written by draw/ and tools/. Folded in diffs and left out of the language statistics, so that a daily
+# refresh stays readable.
+README.md linguist-generated=true
 assets/*.svg linguist-generated=true
+draw/letters.json linguist-generated=true
