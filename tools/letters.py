@@ -23,10 +23,10 @@ from fontTools.ttLib import TTFont
 
 OUT = pathlib.Path(__file__).parent.parent / "draw" / "letters.json"
 
-# Headings, buttons and labels are always in lowercase. What the site calls its projects is not.
+# Buttons and labels are always in lowercase. The mark of an honor, such as Win, and what the site calls its projects are not.
 SMALL = string.ascii_lowercase + string.digits + " #&'+,-./:@"
 ALL = SMALL + string.ascii_uppercase + "!%()?_\u00b7\u2013\u2019"
-WEIGHTS = {"800": SMALL, "700": SMALL, "500": ALL}
+WEIGHTS = {"800": ALL, "700": SMALL, "500": ALL}
 DOTLESS_I = "\u0131"
 CITY = "Cimahi"
 
