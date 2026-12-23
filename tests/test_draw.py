@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from types import SimpleNamespace
 from unittest import mock
 
-from draw import facts, year
+from draw import facts, numbers, year
 from draw.__main__ import build
 from draw.canvas import fit, width
 
@@ -86,6 +86,13 @@ class ThePictures(unittest.TestCase):
         said["groups"][0]["projects"][0]["title"] = "A & B's 'C'"
         self.check(build(said, calendar(lambda place: 1)))
 
+    def test_the_mark_of_an_honor_may_have_capitals(self):
+        for mark in "Win", "NASA", "#88", "50%":
+            with self.subTest(mark):
+                said = copy.deepcopy(self.said)
+                said["numbers"][3]["value"] = mark
+                self.check(build(said, calendar(lambda place: 1)))
+
     def test_a_letter_that_was_never_drawn_is_an_error(self):
         said = copy.deepcopy(self.said)
         said["groups"][0]["projects"][0]["title"] = "\u6f22"
@@ -98,6 +105,11 @@ class TheMeasures(unittest.TestCase):
         self.assertEqual(fit("short", 21, "500", 400), 21)
         long = "a title that is far too long for the row it stands in"
         self.assertAlmostEqual(width(long, fit(long, 21, "500", 200), "500"), 200)
+
+    def test_a_detail_takes_a_second_line_only_when_it_must(self):
+        self.assertEqual(numbers.split("", 100), [])
+        self.assertEqual(numbers.split("One \u00b7 two", 100), ["One \u00b7 two"])
+        self.assertEqual(numbers.split("A long one \u00b7 and one more", 100), ["A long one", "and one more"])
 
     def test_no_stack_is_higher_than_it_may_be(self):
         for most in 1, 12, 13, 116, 700, 99_999:
