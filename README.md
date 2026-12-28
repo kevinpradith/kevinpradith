@@ -10,7 +10,7 @@
 </picture>
 </a></p>
 
-I'm **Kevin Praditiansyah**, a web penetration tester (CRTA) and front-end developer from Cimahi, Indonesia. Right now I'm a cyber security intern at NashTa Group.
+I'm **Kevin Praditiansyah**, a web penetration tester (CRTA, AI-RTA) and front-end developer from Cimahi, Indonesia. Right now I'm a cyber security intern at NashTa Group.
 
 Open for freelance work: penetration tests, website and server hardening, Linux servers, websites, UI/UX design and IoT.
 
@@ -27,6 +27,7 @@ Open for freelance work: penetration tests, website and server hardening, Linux 
 </a></p>
 
 - **Certified Red Team Analyst (CRTA)**, CyberWarFare Labs, 2026: [verify](https://labs.cyberwarfare.live/credential/achievement/6b25f323a8b7255d98e5db2f)
+- **AI Red Team Analyst (AI-RTA)**, CyberWarFare Labs, 2026: [verify](https://labs.cyberwarfare.live/credential/achievement/6b32268bbba492d96dde97f8)
 - **Letter of recognition, NASA:** for a vulnerability reported under its [Vulnerability Disclosure Policy](https://kevinpradith.cv/credentials#research), December 2026
 - **1st place, national:** web development, I/O Festival 2026, with [Lapor.in](https://kevinpradith.cv/projects/lapor-in)
 - **1st place, national:** UI/UX design, Technotainment 2026, with [Bloom](https://kevinpradith.cv/projects/bloom)
