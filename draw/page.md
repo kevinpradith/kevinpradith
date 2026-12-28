@@ -15,6 +15,7 @@ $numbers
 </a></p>
 
 - **Certified Red Team Analyst (CRTA)**, CyberWarFare Labs, 2026: [verify](https://labs.cyberwarfare.live/credential/achievement/6b25f323a8b7255d98e5db2f)
+- **Letter of recognition, NASA:** for a vulnerability reported under its [Vulnerability Disclosure Policy](https://kevinpradith.cv/credentials#research), December 2026
 - **1st place, national:** web development, I/O Festival 2026, with [Lapor.in](https://kevinpradith.cv/projects/lapor-in)
 - **1st place, national:** UI/UX design, Technotainment 2026, with [Bloom](https://kevinpradith.cv/projects/bloom)
 - **2nd place, West Java:** LKS Cyber Security 2026

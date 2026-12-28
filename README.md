@@ -18,15 +18,16 @@ Open for freelance work: penetration tests, website and server hardening, Linux 
 
 <p><a href="https://kevinpradith.cv/credentials">
 <picture>
-<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-dark-wide.svg?v=c397d243">
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-dark-narrow.svg?v=6ffa95ef" width="440">
-<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-light-wide.svg?v=ca6efe3a">
-<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-light-narrow.svg?v=554de9a1" width="440">
-<img alt="In numbers: 10 projects (7 live), 9 honors (2025–2026), 3 national podiums (2 in 1st place), NASA international (NASA VDP · Letter of Recognition), 5 bootcamps (1 ongoing). Opens the page where every certificate can be checked." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-light-wide.svg?v=ca6efe3a" width="846">
+<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-dark-wide.svg?v=7c2ca96a">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-dark-narrow.svg?v=c5e30f5f" width="440">
+<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-light-wide.svg?v=d20788c1">
+<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-light-narrow.svg?v=2be0969d" width="440">
+<img alt="In numbers: 10 projects (7 live), 8 honors (2025–2026), 3 national podiums (2 in 1st place), #88 international (EHAX CTF · 88th of 887), 5 bootcamps (1 ongoing). Opens the page where every certificate can be checked." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/numbers-light-wide.svg?v=d20788c1" width="846">
 </picture>
 </a></p>
 
 - **Certified Red Team Analyst (CRTA)**, CyberWarFare Labs, 2026: [verify](https://labs.cyberwarfare.live/credential/achievement/6b25f323a8b7255d98e5db2f)
+- **Letter of recognition, NASA:** for a vulnerability reported under its [Vulnerability Disclosure Policy](https://kevinpradith.cv/credentials#research), December 2026
 - **1st place, national:** web development, I/O Festival 2026, with [Lapor.in](https://kevinpradith.cv/projects/lapor-in)
 - **1st place, national:** UI/UX design, Technotainment 2026, with [Bloom](https://kevinpradith.cv/projects/bloom)
 - **2nd place, West Java:** LKS Cyber Security 2026
@@ -45,11 +46,11 @@ Open for freelance work: penetration tests, website and server hardening, Linux 
 
 <p><a href="https://github.com/kevinpradith?tab=repositories">
 <picture>
-<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-wide.svg?v=da246d53">
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-narrow.svg?v=aff99aa1" width="440">
-<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=83ffa17c">
-<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-narrow.svg?v=f2cf7b15" width="440">
-<img alt="2,348 contributions on GitHub in the last year, as a stack of blocks for every day. The busiest day was 22 December 2026, with 236. Opens my repositories." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=83ffa17c" width="846">
+<source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-wide.svg?v=1ade8284">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-dark-narrow.svg?v=fbd72fd5" width="440">
+<source media="(min-width: 1200px) and (prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=0febf7a9">
+<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-narrow.svg?v=2609d9de" width="440">
+<img alt="2,382 contributions on GitHub in the last year, as a stack of blocks for every day. The busiest day was 22 December 2026, with 237. Opens my repositories." src="https://raw.githubusercontent.com/kevinpradith/kevinpradith/main/assets/year-light-wide.svg?v=0febf7a9" width="846">
 </picture>
 </a></p>
 
