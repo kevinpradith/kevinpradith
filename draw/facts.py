@@ -87,7 +87,8 @@ def read(html):
     """What the home page says, as plain data."""
     page = Page(html).root
     hero = page.one("section", aria_label="Introduction")
-    projects, about, contact = (page.one("section", id=name) for name in ("projects", "about", "contact"))
+    projects, about, certifications, contact = (
+        page.one("section", id=name) for name in ("projects", "about", "certifications", "contact"))
 
     def number(item):
         value, label, *detail = (part.text.strip(", ") for part in item.elements)
@@ -97,10 +98,16 @@ def read(html):
         title, *note = item.texts
         return {"title": title, "note": "".join(note)}
 
+    def certificate(item):
+        issuer, date = item.one("p").text.split("\u00b7")
+        proof = next((link.attributes["href"] for link in item.all("a") if link.attributes.get("href", "").startswith("https:")), "")
+        return {"name": item.one("h3").text, "issuer": issuer.strip(), "date": date.strip(), "proof": proof}
+
     said = {
         "roles": ["".join(word.texts) for word in hero.all("span", data_lower="")],
         "status": hero.one("a", href="/services").text,
         "numbers": [number(item) for item in list(about.all("ul"))[-1].all("li")],
+        "certificates": [certificate(item) for item in certifications.all("li")],
         "groups": [{"name": box.one("h3").text, "projects": [project(item) for item in box.one("ul").all("li")]}
                    for box in projects.all("div") if any(child.tag == "h3" for child in box.elements)],
         "seeking": contact.one("p").text,

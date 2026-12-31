@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import sys
 from html import escape
 from string import Template
@@ -34,6 +35,16 @@ def markup(addresses, alt):
     return "\n".join(["<picture>", *sources, fallback, "</picture>"])
 
 
+def listed(certificates):
+    """The certificates as lines of a list, each with its proof where there is one."""
+    lines = []
+    for one in certificates:
+        # A mark of Markdown in a word from the site is only a letter.
+        name, issuer, date = (re.sub(r"([\\`*_\[\]<>&])", r"\\\1", text) for text in (one.name, one.issuer, one.date))
+        lines.append(f"- **{name}**, {issuer}, {date}" + (f": [verify]({one.proof})" if one.proof else ""))
+    return "\n".join(lines)
+
+
 def build(said, calendar):
     """Every file this writes, with what goes into it."""
     files, places = {"draw/facts.json": json.dumps(said, ensure_ascii=False, indent=2) + "\n"}, {}
@@ -48,7 +59,7 @@ def build(said, calendar):
                 # A changed picture gets a new address, so that nobody is shown the one from before.
                 addresses[theme, size] = f"{SERVED}{file}?v={hashlib.sha256(svg.encode()).hexdigest()[:8]}"
         places[name] = markup(addresses, picture.alt(known))
-    files["README.md"] = Template(PAGE.read_text()).substitute(places)
+    files["README.md"] = Template(PAGE.read_text()).substitute(places, certificates=listed(known.certificates))
     return files
 
 
