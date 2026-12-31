@@ -14,8 +14,7 @@ Open for freelance work: penetration tests, website and server hardening, Linux 
 $numbers
 </a></p>
 
-- **Certified Red Team Analyst (CRTA)**, CyberWarFare Labs, 2026: [verify](https://labs.cyberwarfare.live/credential/achievement/6b25f323a8b7255d98e5db2f)
-- **AI Red Team Analyst (AI-RTA)**, CyberWarFare Labs, 2026: [verify](https://labs.cyberwarfare.live/credential/achievement/6b32268bbba492d96dde97f8)
+$certificates
 - **Letter of recognition, NASA:** for a vulnerability reported under its [Vulnerability Disclosure Policy](https://kevinpradith.cv/credentials#research), December 2026
 - **1st place, national:** web development, I/O Festival 2026, with [Lapor.in](https://kevinpradith.cv/projects/lapor-in)
 - **1st place, national:** UI/UX design, Technotainment 2026, with [Bloom](https://kevinpradith.cv/projects/bloom)

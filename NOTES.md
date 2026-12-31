@@ -8,7 +8,7 @@ says comes from there.
 
 | File | What it holds |
 | --- | --- |
-| `draw/page.md` | the words of the README, with a place for each picture |
+| `draw/page.md` | the words of the README, with a place for each picture and for the certificates |
 | `draw/hero.py`, `numbers.py`, `projects.py`, `year.py`, `contact.py` | one picture each |
 | `draw/name.py` | KEVIN in five drawn letters, and how they move |
 | `draw/blocks.py` | the blocks of the letter E, which the year is built of too |
@@ -20,10 +20,11 @@ says comes from there.
 
 ## Changing something
 
-- **Projects, numbers, roles, the line about freelance work:** in the dashboard of the site. The next
-  run takes them over.
-- **The text between the pictures:** in `draw/page.md`. The editor on github.com will do, a push that
-  touches `draw/` draws everything again.
+- **Projects, numbers, roles, certificates, the line about freelance work:** in the dashboard of the
+  site. The next run takes them over. The list names the certificates that the home page shows, in its
+  order.
+- **The rest of the text between the pictures:** in `draw/page.md`. The editor on github.com will do, a
+  push that touches `draw/` draws everything again.
 - **A drawing:** in its file, then look at the result before pushing it:
 
 ```sh
@@ -33,7 +34,7 @@ python3 -m unittest
 
 It needs Python 3.12 or newer and nothing else.
 
-When the site cannot be read, or its markup has changed, the pictures are drawn from
+When the site cannot be read, or its markup has changed, everything is drawn from
 `draw/facts.json` and the run ends red with what was missing. `read()` in `draw/facts.py` is the one
 place that knows the markup. A link into the site that is gone or leads to another page also ends the
 run red, after everything was drawn.

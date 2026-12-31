@@ -30,13 +30,15 @@ class TheSite(unittest.TestCase):
             "roles": ["div", "spy"],
             "status": "open for work",
             "numbers": [{"value": "2", "label": "projects", "detail": "1 live"}, {"value": "#7", "label": "world", "detail": ""}],
+            "certificates": [{"name": "Tester (T)", "issuer": "A & B", "date": "Dec 2026", "proof": "https://example.com/t"},
+                             {"name": "Helper", "issuer": "C", "date": "Aug 2026", "proof": ""}],
             "groups": [{"name": "Web", "projects": [{"title": "One & two", "note": ""}, {"title": "Three", "note": "1st place"}]}],
             "seeking": "Say what you need.",
             "email": "me@example.com",
         })
 
     def test_a_part_that_is_gone_is_an_error_and_not_an_empty_picture(self):
-        for part in 'id="projects"', 'data-lower=""', 'aria-label="Introduction"', "<p>Say what you need.</p>":
+        for part in 'id="projects"', 'id="certifications"', 'data-lower=""', 'aria-label="Introduction"', "<p>Say what you need.</p>":
             with self.subTest(part), self.assertRaises(LookupError):
                 facts.read(HOME.replace(part, ""))
 
@@ -92,6 +94,15 @@ class ThePictures(unittest.TestCase):
                 said = copy.deepcopy(self.said)
                 said["numbers"][3]["value"] = mark
                 self.check(build(said, calendar(lambda place: 1)))
+
+    def test_a_certificate_links_to_its_proof_only_when_there_is_one(self):
+        said = copy.deepcopy(self.said)
+        said["certificates"] = [{"name": "One [x](y)", "issuer": "A & B", "date": "Dec 2026", "proof": "https://example.com/one"},
+                                {"name": "Two", "issuer": "C", "date": "Aug 2026", "proof": ""}]
+        self.assertIn(r"""
+- **One \[x\](y)**, A \& B, Dec 2026: [verify](https://example.com/one)
+- **Two**, C, Aug 2026
+""", build(said, calendar(lambda place: 1))["README.md"])
 
     def test_a_letter_that_was_never_drawn_is_an_error(self):
         said = copy.deepcopy(self.said)

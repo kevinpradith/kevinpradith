@@ -32,6 +32,26 @@
       "detail": "1 ongoing"
     }
   ],
+  "certificates": [
+    {
+      "name": "Certified Red Team Analyst (CRTA)",
+      "issuer": "CyberWarFare Labs",
+      "date": "Dec 2026",
+      "proof": "https://labs.cyberwarfare.live/credential/achievement/6b25f323a8b7255d98e5db2f"
+    },
+    {
+      "name": "AI Red Team Analyst (AI-RTA)",
+      "issuer": "CyberWarFare Labs",
+      "date": "Dec 2026",
+      "proof": "https://labs.cyberwarfare.live/credential/achievement/6b32268bbba492d96dde97f8"
+    },
+    {
+      "name": "Junior Ethical Hacker (JEH)",
+      "issuer": "X-Code",
+      "date": "Aug 2026",
+      "proof": ""
+    }
+  ],
   "groups": [
     {
       "name": "Web",
