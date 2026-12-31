@@ -6,6 +6,8 @@ $hero
 
 I'm **Kevin Praditiansyah**, a web penetration tester (CRTA, AI-RTA) and front-end developer from Cimahi, Indonesia. Right now I'm a cyber security intern at NashTa Group.
 
+I test with Burp Suite, Nmap, Kali Linux and Python scripts, and build with Next.js and TypeScript.
+
 Open for freelance work: penetration tests, website and server hardening, Linux servers, websites, UI/UX design and IoT.
 
 [Website](https://kevinpradith.cv/) · [Services](https://kevinpradith.cv/services) · [Credentials](https://kevinpradith.cv/credentials) · [CV](https://kevinpradith.cv/cv.pdf) · [LinkedIn](https://www.linkedin.com/in/kevinpradith) · [Bugcrowd](https://bugcrowd.com/h/kevinpradith) · [hello@kevinpradith.cv](mailto:hello@kevinpradith.cv)
